@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<settings version="1">
+  <section id="plugin.program.novawizard">
+    <category id="build" label="Build">
+      <group id="1">
+        <setting id="build_url" type="string" label="Build-URL (.zip)" default="https://raw.githubusercontent.com/HoltenbronxNL/plugin.program.novawizard/main/build/nova-build.zip">
+          <level>0</level>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string"/>
+        </setting>
+      </group>
+    </category>
+  </section>
+</settings>
