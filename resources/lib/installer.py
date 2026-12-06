@@ -165,6 +165,13 @@ def install():
     _set_setting('lookandfeel.skin', '"skin.nova"')
 
     xbmc.executebuiltin('UpdateLocalAddons')
+
+    # Nieuwe add-ons inschakelen
+    for addon_id in ('repository.xstraem', 'plugin.video.xstraem'):
+        xbmc.executeJSONRPC(
+            '{"jsonrpc":"2.0","method":"Addons.SetAddonEnabled",'
+            '"params":{"addonid":"%s","enabled":true},"id":1}' % addon_id)
+
     dp.close()
 
     if xbmcgui.Dialog().yesno(
