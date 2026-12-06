@@ -3,14 +3,13 @@
 <addon id="plugin.program.novawizard" name="Holtenbronx Wizard" version="1.1.0" provider-name="HoltenbronxNL">
   <requires>
     <import addon="xbmc.python" version="3.0.0"/>
-    <import addon="xbmc.gui" version="5.17.0"/>
   </requires>
   <extension point="xbmc.python.pluginsource" library="default.py">
     <provides>executable</provides>
   </extension>
   <extension point="xbmc.addon.metadata">
     <summary lang="nl_NL">Installeer en beheer de NOVA-build</summary>
-    <description lang="nl_NL">Installeer de complete NOVA Kodi-build (skin + Xstraem + instellingen) in één klik, en voer onderhoud uit.</description>
+    <description lang="nl_NL">Installeer de complete NOVA Kodi-build (skin + Xstraem + instellingen) in een klik, en voer onderhoud uit.</description>
     <summary lang="en_GB">Install and manage the NOVA build</summary>
     <description lang="en_GB">Install the complete NOVA Kodi build (skin + Xstraem + settings) in one click, plus maintenance tools.</description>
     <platform>all</platform>
