@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Onderhoudstaken van de NOVA Wizard."""
+"""Onderhoudstaken van de Holtenbronx Wizard."""
 
 import os
 import shutil
@@ -36,7 +36,7 @@ def _dir_size(path):
 
 def _wipe(path, label):
     if not os.path.isdir(path):
-        xbmcgui.Dialog().ok('NOVA Wizard', '%s is al leeg of bestaat niet.' % label)
+        xbmcgui.Dialog().ok('Holtenbronx Wizard', '%s is al leeg of bestaat niet.' % label)
         return
     size = _dir_size(path)
     for name in os.listdir(path):
@@ -48,7 +48,7 @@ def _wipe(path, label):
                 os.remove(fp)
         except Exception:
             pass
-    xbmcgui.Dialog().ok('NOVA Wizard', '%s opgeschoond.\n%s vrijgemaakt.' % (label, _human(size)))
+    xbmcgui.Dialog().ok('Holtenbronx Wizard', '%s opgeschoond.\n%s vrijgemaakt.' % (label, _human(size)))
 
 
 def clear_packages():
@@ -73,7 +73,7 @@ def menu():
         '‹ Terug',
     ]
     while True:
-        c = d.select('NOVA Wizard · Onderhoud', items)
+        c = d.select('Holtenbronx Wizard · Onderhoud', items)
         if c < 0 or c == 4:
             return
         if c == 0:

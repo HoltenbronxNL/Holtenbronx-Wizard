@@ -3,7 +3,7 @@
   <section id="plugin.program.novawizard">
     <category id="build" label="Build">
       <group id="1">
-        <setting id="build_url" type="string" label="Build-URL (.zip)" default="https://raw.githubusercontent.com/HoltenbronxNL/plugin.program.novawizard/main/build/nova-build.zip">
+        <setting id="build_url" type="string" label="Build-URL (.zip)" default="https://raw.githubusercontent.com/HoltenbronxNL/Holtenbronx-Wizard/main/build/nova-build.zip">
           <level>0</level>
           <constraints>
             <allowempty>true</allowempty>

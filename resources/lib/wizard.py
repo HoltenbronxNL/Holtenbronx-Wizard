@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Hoofdmenu en aansturing van de NOVA Wizard."""
+"""Hoofdmenu en aansturing van de Holtenbronx Wizard."""
 
 import xbmcgui
 
@@ -10,7 +10,7 @@ from buildinfo import BUILD_NAME, BUILD_VERSION
 
 def _about():
     xbmcgui.Dialog().ok(
-        'NOVA Wizard',
+        'Holtenbronx Wizard',
         '%s build %s' % (BUILD_NAME, BUILD_VERSION),
         'Open-source wizard (GPL-3.0).\n'
         'Installeert de NOVA Kodi-build (skin + Xstraem) en voert onderhoud uit.')
@@ -21,10 +21,10 @@ def run():
     items = [
         'Installeer %s-build' % BUILD_NAME,
         'Onderhoud',
-        'Over NOVA Wizard',
+        'Over Holtenbronx Wizard',
     ]
     while True:
-        c = d.select('NOVA Wizard', items)
+        c = d.select('Holtenbronx Wizard', items)
         if c < 0:
             return
         if c == 0:

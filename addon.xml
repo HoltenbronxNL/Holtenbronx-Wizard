@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="plugin.program.novawizard" name="NOVA Wizard" version="1.0.0" provider-name="HoltenbronxNL">
+<addon id="plugin.program.novawizard" name="Holtenbronx Wizard" version="1.0.0" provider-name="HoltenbronxNL">
   <requires>
     <import addon="xbmc.python" version="3.0.0"/>
     <import addon="xbmc.gui" version="5.17.0"/>
@@ -14,8 +14,8 @@
     <description lang="en_GB">Install the complete NOVA Kodi build (skin + Xstraem + settings) in one click, plus maintenance tools.</description>
     <platform>all</platform>
     <license>GPL-3.0-only</license>
-    <source>https://github.com/HoltenbronxNL/plugin.program.novawizard</source>
-    <forum>https://github.com/HoltenbronxNL/plugin.program.novawizard/issues</forum>
-    <website>https://github.com/HoltenbronxNL/plugin.program.novawizard</website>
+    <source>https://github.com/HoltenbronxNL/Holtenbronx-Wizard</source>
+    <forum>https://github.com/HoltenbronxNL/Holtenbronx-Wizard/issues</forum>
+    <website>https://github.com/HoltenbronxNL/Holtenbronx-Wizard</website>
   </extension>
 </addon>

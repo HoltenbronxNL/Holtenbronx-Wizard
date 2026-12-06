@@ -1,4 +1,4 @@
-# NOVA Wizard
+# Holtenbronx Wizard
 
 Open-source Kodi-wizard die de **NOVA-build** installeert en onderhoudt.
 

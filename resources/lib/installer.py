@@ -47,7 +47,7 @@ def download(url, dest_dir):
     tmp = dest + '.part'
 
     dp = xbmcgui.DialogProgress()
-    dp.create('NOVA Wizard', 'Build downloaden...')
+    dp.create('Holtenbronx Wizard', 'Build downloaden...')
 
     try:
         req = urllib.request.Request(url, headers={'User-Agent': USER_AGENT})
@@ -81,7 +81,7 @@ def download(url, dest_dir):
             os.remove(tmp)
         except Exception:
             pass
-        xbmcgui.Dialog().ok('NOVA Wizard', 'Download mislukt:\n%s' % exc)
+        xbmcgui.Dialog().ok('Holtenbronx Wizard', 'Download mislukt:\n%s' % exc)
         return None
 
 
@@ -99,11 +99,11 @@ def _set_setting(setting, value_json):
 def install():
     url = _get_build_url()
     if not url:
-        xbmcgui.Dialog().ok('NOVA Wizard', 'Er is geen build-URL ingesteld.')
+        xbmcgui.Dialog().ok('Holtenbronx Wizard', 'Er is geen build-URL ingesteld.')
         return
 
     if not xbmcgui.Dialog().yesno(
-            'NOVA Wizard',
+            'Holtenbronx Wizard',
             '%s-build installeren?' % BUILD_NAME,
             'Skin, Xstraem, favorieten, playlists en instellingen worden geplaatst.'):
         return
@@ -121,11 +121,11 @@ def install():
         with zipfile.ZipFile(zpath) as zf:
             zf.extractall(tmp)
     except Exception as exc:
-        xbmcgui.Dialog().ok('NOVA Wizard', 'Zip kon niet worden uitgepakt:\n%s' % exc)
+        xbmcgui.Dialog().ok('Holtenbronx Wizard', 'Zip kon niet worden uitgepakt:\n%s' % exc)
         return
 
     dp = xbmcgui.DialogProgress()
-    dp.create('NOVA Wizard', 'NOVA installeren...')
+    dp.create('Holtenbronx Wizard', 'NOVA installeren...')
 
     steps = [
         ('skin.nova', 'skin.nova', 'dir'),
@@ -168,7 +168,7 @@ def install():
     dp.close()
 
     if xbmcgui.Dialog().yesno(
-            'NOVA Wizard',
+            'Holtenbronx Wizard',
             '%s-build is geïnstalleerd.' % BUILD_NAME,
             'Kodi nu herstarten om de nieuwe skin te laden?'):
         xbmc.executebuiltin('RestartApp')
