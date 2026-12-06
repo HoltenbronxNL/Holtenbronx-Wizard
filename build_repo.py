@@ -19,9 +19,9 @@ XSTRAEM_ZIP = os.environ.get(
 
 # (addon_id, versie, pad naar addon.xml, pad naar instal-zip)
 ADDONS = [
-    ('plugin.program.novawizard', '1.0.0',
+    ('plugin.program.novawizard', '1.1.0',
      os.path.join(REPO, 'addon.xml'),
-     os.path.join(REPO, 'plugin.program.novawizard-1.0.0.zip')),
+     os.path.join(REPO, 'plugin.program.novawizard-1.1.0.zip')),
     ('plugin.video.xstraem', '3.7.0',
      os.path.join(os.path.dirname(XSTRAEM_ZIP), '..', '..', 'plugin.video.xstraem', 'addon.xml'),
      XSTRAEM_ZIP),

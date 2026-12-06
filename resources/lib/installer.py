@@ -7,11 +7,13 @@ import urllib.request
 import zipfile
 
 import xbmc
+import xbmcaddon
 import xbmcgui
 import xbmcvfs
 
 from buildinfo import ADDON_ID, BUILD_NAME, DEFAULT_BUILD_URL, USER_AGENT
 
+ADDON_PATH = xbmcaddon.Addon(ADDON_ID).getAddonInfo('path')
 KODI_HOME = xbmcvfs.translatePath('special://home')
 ADDONS = os.path.join(KODI_HOME, 'addons')
 USERDATA = xbmcvfs.translatePath('special://profile')
@@ -97,19 +99,23 @@ def _set_setting(setting, value_json):
 
 
 def install():
-    url = _get_build_url()
-    if not url:
-        xbmcgui.Dialog().ok('Holtenbronx Wizard', 'Er is geen build-URL ingesteld.')
-        return
+    # Eerst de meegeleverde build (werkt ook zonder internet); anders downloaden.
+    bundled = os.path.join(ADDON_PATH, 'resources', 'nova-build.zip')
+    if os.path.isfile(bundled):
+        zpath = bundled
+    else:
+        url = _get_build_url()
+        if not url:
+            xbmcgui.Dialog().ok('Holtenbronx Wizard', 'Er is geen build-URL ingesteld.')
+            return
+        zpath = download(url, xbmcvfs.translatePath('special://temp'))
+        if not zpath:
+            return
 
     if not xbmcgui.Dialog().yesno(
             'Holtenbronx Wizard',
             '%s-build installeren?' % BUILD_NAME,
             'Skin, Xstraem, favorieten, playlists en instellingen worden geplaatst.'):
-        return
-
-    zpath = download(url, xbmcvfs.translatePath('special://temp'))
-    if not zpath:
         return
 
     tmp = os.path.join(xbmcvfs.translatePath('special://temp'), 'novawizard_build')
