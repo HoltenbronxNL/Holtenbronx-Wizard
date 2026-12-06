@@ -17,5 +17,9 @@
     <source>https://github.com/HoltenbronxNL/Holtenbronx-Wizard</source>
     <forum>https://github.com/HoltenbronxNL/Holtenbronx-Wizard/issues</forum>
     <website>https://github.com/HoltenbronxNL/Holtenbronx-Wizard</website>
+    <assets>
+      <icon>resources/icon.png</icon>
+      <fanart>resources/fanart.jpg</fanart>
+    </assets>
   </extension>
 </addon>
