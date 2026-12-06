@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addons>
+<addon id="plugin.program.novawizard" name="Holtenbronx Wizard" version="1.0.0" provider-name="HoltenbronxNL">
+  <requires>
+    <import addon="xbmc.python" version="3.0.0"/>
+    <import addon="xbmc.gui" version="5.17.0"/>
+  </requires>
+  <extension point="xbmc.python.pluginsource" library="default.py">
+    <provides>executable</provides>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="nl_NL">Installeer en beheer de NOVA-build</summary>
+    <description lang="nl_NL">Installeer de complete NOVA Kodi-build (skin + Xstraem + instellingen) in één klik, en voer onderhoud uit.</description>
+    <summary lang="en_GB">Install and manage the NOVA build</summary>
+    <description lang="en_GB">Install the complete NOVA Kodi build (skin + Xstraem + settings) in one click, plus maintenance tools.</description>
+    <platform>all</platform>
+    <license>GPL-3.0-only</license>
+    <source>https://github.com/HoltenbronxNL/Holtenbronx-Wizard</source>
+    <forum>https://github.com/HoltenbronxNL/Holtenbronx-Wizard/issues</forum>
+    <website>https://github.com/HoltenbronxNL/Holtenbronx-Wizard</website>
+    <assets>
+      <icon>resources/icon.png</icon>
+      <fanart>resources/fanart.jpg</fanart>
+    </assets>
+  </extension>
+</addon>
+<addon id="plugin.video.xstraem" version="3.7.0" name="Xstraem" provider-name="HoltenbronxNL">
+  <requires>
+    <import addon="xbmc.python" version="3.0.0"/>
+  </requires>
+  <extension point="xbmc.python.pluginsource" library="default.py">
+    <provides>video</provides>
+  </extension>
+  <extension point="xbmc.service" library="service.py" start="login"/>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="nl_NL">De complete Xtream Codes IPTV-ervaring voor Kodi</summary>
+    <description lang="nl_NL">Live TV per land en categorie met Nu/Straks, films en series met posters, plot, cast, rating en trailers, terugkijken (catch-up), favorieten, verder kijken, zoeken, "Verras me" en een volledig gekoppelde Kodi TV-gids (PVR + EPG) met een klik.</description>
+    <summary lang="en_GB">The complete Xtream Codes IPTV experience for Kodi</summary>
+    <description lang="en_GB">Live TV by country and category with Now/Next, movies and series with posters, plot, cast, ratings and trailers, catch-up, favourites, continue watching, search, "Surprise me" and a one-click Kodi TV guide (PVR + EPG).</description>
+    <platform>all</platform>
+    <license>MIT</license>
+    <source>https://github.com/HoltenbronxNL/xstraem</source>
+    <website>https://holtenbronxnl.github.io/xstraem/</website>
+    <disclaimer lang="nl_NL">Xstraem levert zelf geen zenders of content. Je hebt een eigen, legaal Xtream Codes-abonnement nodig.</disclaimer>
+    <disclaimer lang="en_GB">Xstraem does not provide any channels or content. You need your own, legal Xtream Codes subscription.</disclaimer>
+    <news>v3.7.0: lijsten direct zichtbaar, Kodi-bibliotheek veel sneller en automatisch, gaat verder na onderbreking v3.6.0: zenders verbinden automatisch opnieuw (stream-proxy), trailers via TMDbM, Diggz TV Guide gekoppeld v3.5.0: TMDb Helper-speler (afspelen vanaf skin-startschermen), widgets, titel-logo's voor skins v3.4.0: volledige Nederlandse film- en serie-info via TMDb (posters, cast met foto's, Kijkwijzer, afleveringen) v3.3.0: films en series in de Kodi-bibliotheek (Films/Series), dagelijks automatisch bijwerken v3.2.1: Live sport nu leest datum/tijd uit PPV-namen (alleen nu en straks, gesorteerd), TV-gids met categoriekeuze (veel sneller), nette namen zonder superscript-tekens. v3.2.0: meerdere profielen, M3U-afspeellijsten, automatisch volgende aflevering (Up Next of eigen aftelling), downloaden. v3.1.0: live TV pauzeren/terugspoelen, Volgende aflevering, Live sport nu, Alle zenders/films/series per land, zoekgeschiedenis, bugfixes (geschiedenis bij series, TV-gids). v3.0.1: duidelijke melding als de provider niet reageert. v3.0.0: Kodi TV-gids koppeling, Nu/Straks in zenderlijst, provider-categorieen per land, volledige film/serie-info, trailers, catch-up, verder kijken, nieuw/top films, Verras me, kinderslot, snelle cache.</news>
+    <assets>
+      <icon>icon.jpg</icon>
+      <fanart>fanart.jpg</fanart>
+    </assets>
+  </extension>
+</addon>
+</addons>

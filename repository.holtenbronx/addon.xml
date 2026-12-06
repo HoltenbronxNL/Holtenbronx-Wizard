@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="repository.holtenbronx" name="Holtenbronx Repository" version="1.0.0" provider-name="HoltenbronxNL">
+  <requires>
+    <import addon="xbmc.addon" version="12.0.0"/>
+  </requires>
+  <extension point="xbmc.addon.repository" name="Holtenbronx Repository">
+    <info compressed="false">https://raw.githubusercontent.com/HoltenbronxNL/Holtenbronx-Wizard/main/repo/addons.xml</info>
+    <checksum>https://raw.githubusercontent.com/HoltenbronxNL/Holtenbronx-Wizard/main/repo/addons.xml.md5</checksum>
+    <datadir zip="true">https://raw.githubusercontent.com/HoltenbronxNL/Holtenbronx-Wizard/main/repo/</datadir>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="nl_NL">Holtenbronx add-ons</summary>
+    <description lang="nl_NL">Bevat de Holtenbronx Wizard en Xstraem (IPTV).</description>
+    <summary lang="en_GB">Holtenbronx add-ons</summary>
+    <description lang="en_GB">Contains the Holtenbronx Wizard and Xstraem (IPTV).</description>
+    <platform>all</platform>
+    <license>GPL-3.0-only</license>
+    <assets>
+      <icon>icon.png</icon>
+      <fanart>fanart.jpg</fanart>
+    </assets>
+  </extension>
+</addon>

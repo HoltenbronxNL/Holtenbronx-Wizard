@@ -20,12 +20,16 @@ De NOVA-build is een kant-en-klare, Nederlandstalige Kodi-omgeving voor IPTV:
 
 > De build bevat **geen** zenders, accounts of providergegevens. Die voer je zelf in Xstraem in.
 
-## Installeren (in Kodi)
+## Installeren (aanbevolen: via repository)
 
-1. Download `plugin.program.novawizard-1.0.0.zip` (uit deze repository).
-2. Kodi → *Add-ons* → *Installeren vanuit zip* → kies de zip.
-3. Open: *Add-ons* → *Program-add-ons* → **Holtenbronx Wizard**.
-4. Kies *Installeer NOVA-build* en bevestig.
+1. Download `repository.holtenbronx-1.0.0.zip` (uit deze repository).
+2. Kodi → *Add-ons* → *Installeren vanuit zip* → kies de repository-zip.
+3. *Installeren vanuit repository* → **Holtenbronx Repository** → Programma → **Holtenbronx Wizard** → Installeren.
+4. Open: *Add-ons* → *Program-add-ons* → **Holtenbronx Wizard** → *Installeer NOVA-build*.
+
+Werkt op Windows, Android/TV en Xbox. Xstraem installeer je op dezelfde manier via de repository.
+
+> Liever losse zip? Gebruik `plugin.program.novawizard-1.0.0.zip` hierboven.
 
 ## De build-zip
 
