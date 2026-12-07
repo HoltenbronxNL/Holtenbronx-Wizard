@@ -177,8 +177,8 @@ def install():
     _set_setting('services.webserver', 'true')
     _set_setting('services.webserverauthentication', 'false')
 
-    # 4) NOVA-skin selecteren (pas nu, zodat Kodi hem kent)
-    _set_setting('lookandfeel.skin', '"skin.nova"')
+    # 4) Skin: NIET afdwingen. De NOVA-skin is een Estuary-fork voor Kodi 21
+    #    en kan op Kodi 22 ("Piers") niet laden. Kodi 22 houdt zijn eigen skin.
 
     dp.close()
 
