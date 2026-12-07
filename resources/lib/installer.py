@@ -87,15 +87,41 @@ def download(url, dest_dir):
         return None
 
 
-def _set_setting(setting, value_json):
+def _rpc(method, params=None):
     import json
-    body = json.dumps({
-        'jsonrpc': '2.0',
-        'method': 'Settings.SetSettingValue',
-        'params': {'setting': setting, 'value': json.loads(value_json)},
-        'id': 1,
+    payload = {'jsonrpc': '2.0', 'method': method, 'id': 1}
+    if params is not None:
+        payload['params'] = params
+    try:
+        return json.loads(xbmc.executeJSONRPC(json.dumps(payload)))
+    except Exception as exc:
+        return {'error': str(exc)}
+
+
+def _addon_known(addon_id):
+    r = _rpc('Addons.GetAddonDetails', {
+        'addonid': addon_id,
+        'properties': ['enabled'],
     })
-    return xbmc.executeJSONRPC(body)
+    return bool(r.get('result', {}).get('addon'))
+
+
+def _wait_known(addon_id, tries=40):
+    """UpdateLocalAddons is async. Wacht tot Kodi de add-on echt kent."""
+    for _ in range(tries):
+        xbmc.executebuiltin('UpdateLocalAddons')
+        if _addon_known(addon_id):
+            return True
+        xbmc.sleep(500)
+    return False
+
+
+def _enable(addon_id):
+    return _rpc('Addons.SetAddonEnabled', {'addonid': addon_id, 'enabled': True})
+
+
+def _set_setting(setting, value):
+    return _rpc('Settings.SetSettingValue', {'setting': setting, 'value': value})
 
 
 def install():
@@ -133,10 +159,19 @@ def install():
     dp = xbmcgui.DialogProgress()
     dp.create('Holtenbronx Wizard', 'NOVA installeren...')
 
+    if not os.path.isfile(os.path.join(tmp, 'skin.nova', 'addon.xml')):
+        dp.close()
+        xbmcgui.Dialog().ok(
+            'Holtenbronx Wizard',
+            'De build bevat geen skin.nova. Installatie gestopt.')
+        return
+
     steps = [
+        ('skin.nova', 'skin.nova', 'dir'),
         ('plugin.video.xstraem', 'plugin.video.xstraem', 'dir'),
         ('repository.xstraem', 'repository.xstraem', 'dir'),
         ('favourites.xml', 'favourites.xml', 'file'),
+        ('skin-settings.xml', os.path.join('addon_data', 'skin.nova', 'settings.xml'), 'file'),
     ]
     for idx, (src_name, rel_dst, kind) in enumerate(steps, 1):
         dp.update(int(idx * 100.0 / (len(steps) + 1)), 'Installeren: %s' % src_name)
@@ -160,28 +195,42 @@ def install():
             if f.endswith('.xsp'):
                 _copy_file(os.path.join(play_src, f), os.path.join(play_dst, f))
 
-    dp.update(100, 'Instellingen toepassen...')
+    dp.update(92, 'Add-ons laten inlezen...')
+    skin_known = _wait_known('skin.nova')
+    _wait_known('plugin.video.xstraem')
 
-    # 1) Eerst Kodi de nieuwe add-ons laten scannen (zodat skin.nova bekend is)
-    xbmc.executebuiltin('UpdateLocalAddons')
+    dp.update(96, 'Add-ons inschakelen...')
+    for addon_id in ('repository.xstraem', 'plugin.video.xstraem', 'skin.nova'):
+        _enable(addon_id)
 
-    # 2) Nieuwe add-ons inschakelen
-    for addon_id in ('repository.xstraem', 'plugin.video.xstraem'):
-        xbmc.executeJSONRPC(
-            '{"jsonrpc":"2.0","method":"Addons.SetAddonEnabled",'
-            '"params":{"addonid":"%s","enabled":true},"id":1}' % addon_id)
+    # HTTP-besturing aan (poort 8080, zonder inlog). Geen default="true",
+    # anders zet Kodi de waarde bij de volgende start terug.
+    _set_setting('services.webserver', True)
+    _set_setting('services.webserverport', 8080)
+    _set_setting('services.webserverauthentication', False)
 
-    # 3) HTTP-besturing aan (poort 8080, zonder inlog)
-    _set_setting('services.webserver', 'true')
-    _set_setting('services.webserverauthentication', 'false')
-
-    # 4) Skin: NIET afdwingen. De NOVA-skin is een Estuary-fork voor Kodi 21
-    #    en kan op Kodi 22 ("Piers") niet laden. Kodi 22 houdt zijn eigen skin.
-
+    skin_set = None
+    if skin_known:
+        skin_set = _set_setting('lookandfeel.skin', 'skin.nova')
     dp.close()
+
+    if not skin_known:
+        xbmcgui.Dialog().ok(
+            'Holtenbronx Wizard',
+            'De bestanden staan er, maar Kodi ziet skin.nova nog niet.',
+            'Herstart Kodi en kies daarna NOVA bij Interface > Skin.')
+        return
+
+    err = (skin_set or {}).get('error')
+    if err:
+        xbmcgui.Dialog().ok(
+            'Holtenbronx Wizard',
+            'Bestanden staan er, maar de skin kon niet worden gekozen.',
+            str(err))
+        return
 
     if xbmcgui.Dialog().yesno(
             'Holtenbronx Wizard',
-            '%s-build is geïnstalleerd.' % BUILD_NAME,
-            'Kodi nu herstarten om de nieuwe skin te laden?'):
+            '%s-build is geplaatst. De NOVA-skin staat klaar.' % BUILD_NAME,
+            'Kodi nu herstarten om de skin te laden?'):
         xbmc.executebuiltin('RestartApp')

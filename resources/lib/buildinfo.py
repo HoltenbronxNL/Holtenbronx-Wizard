@@ -3,7 +3,7 @@
 
 ADDON_ID = 'plugin.program.novawizard'
 BUILD_NAME = 'NOVA'
-BUILD_VERSION = '1.1.0'
+BUILD_VERSION = '1.2.0'
 
 # Waar de wizard de build-zip vandaan haalt. Pas aan als je de build ergens
 # anders host (bijvoorbeeld een GitHub Release-asset).

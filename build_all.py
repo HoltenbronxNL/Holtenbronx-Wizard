@@ -3,7 +3,7 @@
 """Bouwt ALLES met forward-slash paden (Kodi 'install from zip'-vereiste).
 
 - build/nova-build.zip                (de NOVA-build)
-- plugin.program.novawizard-1.1.0.zip  (wizard, met build ingebakken)
+- plugin.program.novawizard-1.2.0.zip  (wizard, met build ingebakken)
 - repository.holtenbronx-1.0.0.zip     (de repository)
 - repo/ (addons.xml + md5 + zips)
 """
@@ -16,6 +16,7 @@ REPO = os.path.dirname(os.path.abspath(__file__))
 TMP = os.environ.get('TEMP', '/tmp')
 SKIP_DIRS = {'__pycache__', '.git'}
 
+SKIN_SRC = r'C:\Users\holte\Documents\NOVA-Kodi-Build\Windows-Backup\skin.nova'
 XSTRAEM_ADDON_SRC = r'C:\Users\holte\iptv-player\plugin.video.xstraem'
 XSTRAEM_REPO_SRC = r'C:\Users\holte\iptv-player\repository.xstraem'
 FAV_SRC = r'C:\Users\holte\Documents\NOVA-Kodi-Build\Portable\favourites.xml'
@@ -51,8 +52,39 @@ def _addon_element(xml_path):
     return xml[a:b]
 
 
+_ASPECTS = {
+    '4:3': '1.33',
+    '3:2': '1.50',
+    '16:10': '1.60',
+    '17:9': '1.89',
+    '16:9': '1.78',
+    '21:9': '2.37',
+    '19.5:9': '2.16',
+    '18:9': '2.00',
+}
+
+
+def _prepare_skin(dest):
+    """Kodi 22 leest aspect als decimaal en verwacht xbmc.gui 5.18+."""
+    ax = os.path.join(dest, 'addon.xml')
+    with open(ax, encoding='utf-8') as f:
+        xml = f.read()
+    xml = xml.replace('version="1.0.0"', 'version="1.2.0"', 1)
+    xml = xml.replace(
+        'addon="xbmc.gui" version="5.17.0"',
+        'addon="xbmc.gui" version="5.18.0"')
+    for old, new in _ASPECTS.items():
+        xml = xml.replace('aspect="%s"' % old, 'aspect="%s"' % new)
+    with open(ax, 'w', encoding='utf-8', newline='\n') as f:
+        f.write(xml)
+
+
 def build_build_zip():
     s = _stage()
+    skin_dst = os.path.join(s, 'skin.nova')
+    shutil.copytree(SKIN_SRC, skin_dst)
+    _prepare_skin(skin_dst)
+    shutil.copy2(os.path.join(REPO, 'skin-settings.xml'), os.path.join(s, 'skin-settings.xml'))
     shutil.copytree(XSTRAEM_ADDON_SRC, os.path.join(s, 'plugin.video.xstraem'))
     shutil.copytree(XSTRAEM_REPO_SRC, os.path.join(s, 'repository.xstraem'))
     shutil.copy2(FAV_SRC, os.path.join(s, 'favourites.xml'))
@@ -72,16 +104,16 @@ def build_build_zip():
 
 def build_wizard_zip():
     res = os.path.join(REPO, 'resources')
-    os.makedirs(res, exist_ok=True)
-    shutil.copy2(os.path.join(REPO, 'build', 'nova-build.zip'), os.path.join(res, 'nova-build.zip'))
     s = _stage()
     wiz = os.path.join(s, 'plugin.program.novawizard')
     os.makedirs(wiz)
     for n in ('addon.xml', 'default.py', 'LICENSE', 'README.md'):
         shutil.copy2(os.path.join(REPO, n), os.path.join(wiz, n))
     shutil.copytree(res, os.path.join(wiz, 'resources'),
-                    ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
-    out = os.path.join(REPO, 'plugin.program.novawizard-1.1.0.zip')
+                    ignore=shutil.ignore_patterns('__pycache__', '*.pyc', 'nova-build.zip'))
+    shutil.copy2(os.path.join(REPO, 'build', 'nova-build.zip'),
+                 os.path.join(wiz, 'resources', 'nova-build.zip'))
+    out = os.path.join(REPO, 'plugin.program.novawizard-1.2.0.zip')
     _zip_tree(s, out)
     return out
 
@@ -101,8 +133,8 @@ def build_repo_dir():
         shutil.rmtree(out, ignore_errors=True)
     os.makedirs(out)
     items = [
-        ('plugin.program.novawizard', '1.1.0',
-         os.path.join(REPO, 'plugin.program.novawizard-1.1.0.zip'),
+        ('plugin.program.novawizard', '1.2.0',
+         os.path.join(REPO, 'plugin.program.novawizard-1.2.0.zip'),
          os.path.join(REPO, 'addon.xml')),
         ('plugin.video.xstraem', '3.7.0', XSTRAEM_ZIP,
          os.path.join(XSTRAEM_ADDON_SRC, 'addon.xml')),
@@ -124,6 +156,12 @@ def build_repo_dir():
 
 
 if __name__ == '__main__':
+    old = os.path.join(REPO, 'plugin.program.novawizard-1.1.0.zip')
+    if os.path.isfile(old):
+        os.remove(old)
+    bundled = os.path.join(REPO, 'resources', 'nova-build.zip')
+    if os.path.isfile(bundled):
+        os.remove(bundled)
     print('build zip    :', os.path.basename(build_build_zip()))
     print('wizard zip   :', os.path.basename(build_wizard_zip()))
     print('repository zip:', os.path.basename(build_repository_zip()))

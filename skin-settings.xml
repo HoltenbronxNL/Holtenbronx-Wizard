@@ -1,0 +1,14 @@
+<settings>
+    <setting id="homemenunomoviebutton" type="bool">true</setting>
+    <setting id="homemenunotvshowbutton" type="bool">true</setting>
+    <setting id="homemenunomusicbutton" type="bool">true</setting>
+    <setting id="homemenunovideosbutton" type="bool">true</setting>
+    <setting id="homemenunomusicvideobutton" type="bool">true</setting>
+    <setting id="homemenunopicturesbutton" type="bool">true</setting>
+    <setting id="homemenunogamesbutton" type="bool">true</setting>
+    <setting id="homemenunoradiobutton" type="bool">true</setting>
+    <setting id="homemenunoweatherbutton" type="bool">true</setting>
+    <setting id="homemenunotvbutton" type="bool">false</setting>
+    <setting id="homemenunofavbutton" type="bool">false</setting>
+    <setting id="homemenunoprogramsbutton" type="bool">false</setting>
+</settings>
