@@ -164,19 +164,21 @@ def install():
 
     dp.update(100, 'Instellingen toepassen...')
 
-    # HTTP-besturing aan (poort 8080, zonder inlog)
-    _set_setting('services.webserver', 'true')
-    _set_setting('services.webserverauthentication', 'false')
-    # NOVA-skin selecteren
-    _set_setting('lookandfeel.skin', '"skin.nova"')
-
+    # 1) Eerst Kodi de nieuwe add-ons laten scannen (zodat skin.nova bekend is)
     xbmc.executebuiltin('UpdateLocalAddons')
 
-    # Nieuwe add-ons inschakelen
-    for addon_id in ('repository.xstraem', 'plugin.video.xstraem'):
+    # 2) Nieuwe add-ons inschakelen
+    for addon_id in ('repository.xstraem', 'plugin.video.xstraem', 'skin.nova'):
         xbmc.executeJSONRPC(
             '{"jsonrpc":"2.0","method":"Addons.SetAddonEnabled",'
             '"params":{"addonid":"%s","enabled":true},"id":1}' % addon_id)
+
+    # 3) HTTP-besturing aan (poort 8080, zonder inlog)
+    _set_setting('services.webserver', 'true')
+    _set_setting('services.webserverauthentication', 'false')
+
+    # 4) NOVA-skin selecteren (pas nu, zodat Kodi hem kent)
+    _set_setting('lookandfeel.skin', '"skin.nova"')
 
     dp.close()
 
