@@ -16,12 +16,10 @@ REPO = os.path.dirname(os.path.abspath(__file__))
 TMP = os.environ.get('TEMP', '/tmp')
 SKIP_DIRS = {'__pycache__', '.git'}
 
-SKIN_SRC = r'C:\Users\holte\Documents\NOVA-Kodi-Build\Windows-Backup\skin.nova'
 XSTRAEM_ADDON_SRC = r'C:\Users\holte\iptv-player\plugin.video.xstraem'
 XSTRAEM_REPO_SRC = r'C:\Users\holte\iptv-player\repository.xstraem'
 FAV_SRC = r'C:\Users\holte\Documents\NOVA-Kodi-Build\Portable\favourites.xml'
 PLAYLISTS_DIR = r'C:\Users\holte\Documents\NOVA-Kodi-Build\Portable\Playlists'
-SKIN_SETTINGS_SRC = r'C:\Users\holte\Documents\NOVA-Kodi-Build\Portable\Settings\skin.nova\settings.xml'
 XSTRAEM_ZIP = r'C:\Users\holte\iptv-player\kodi\plugin.video.xstraem\plugin.video.xstraem-3.7.0.zip'
 
 
@@ -55,7 +53,6 @@ def _addon_element(xml_path):
 
 def build_build_zip():
     s = _stage()
-    shutil.copytree(SKIN_SRC, os.path.join(s, 'skin.nova'))
     shutil.copytree(XSTRAEM_ADDON_SRC, os.path.join(s, 'plugin.video.xstraem'))
     shutil.copytree(XSTRAEM_REPO_SRC, os.path.join(s, 'repository.xstraem'))
     shutil.copy2(FAV_SRC, os.path.join(s, 'favourites.xml'))
@@ -67,7 +64,6 @@ def build_build_zip():
             for fn in os.listdir(d):
                 if fn.endswith('.xsp'):
                     shutil.copy2(os.path.join(d, fn), os.path.join(pl, fn))
-    shutil.copy2(SKIN_SETTINGS_SRC, os.path.join(s, 'skin-settings.xml'))
     out = os.path.join(REPO, 'build', 'nova-build.zip')
     os.makedirs(os.path.dirname(out), exist_ok=True)
     _zip_tree(s, out)

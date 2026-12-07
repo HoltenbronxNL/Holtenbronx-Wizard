@@ -134,11 +134,9 @@ def install():
     dp.create('Holtenbronx Wizard', 'NOVA installeren...')
 
     steps = [
-        ('skin.nova', 'skin.nova', 'dir'),
         ('plugin.video.xstraem', 'plugin.video.xstraem', 'dir'),
         ('repository.xstraem', 'repository.xstraem', 'dir'),
         ('favourites.xml', 'favourites.xml', 'file'),
-        ('skin-settings.xml', os.path.join('addon_data', 'skin.nova', 'settings.xml'), 'file'),
     ]
     for idx, (src_name, rel_dst, kind) in enumerate(steps, 1):
         dp.update(int(idx * 100.0 / (len(steps) + 1)), 'Installeren: %s' % src_name)
@@ -168,7 +166,7 @@ def install():
     xbmc.executebuiltin('UpdateLocalAddons')
 
     # 2) Nieuwe add-ons inschakelen
-    for addon_id in ('repository.xstraem', 'plugin.video.xstraem', 'skin.nova'):
+    for addon_id in ('repository.xstraem', 'plugin.video.xstraem'):
         xbmc.executeJSONRPC(
             '{"jsonrpc":"2.0","method":"Addons.SetAddonEnabled",'
             '"params":{"addonid":"%s","enabled":true},"id":1}' % addon_id)
