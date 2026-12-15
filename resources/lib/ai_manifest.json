@@ -1,0 +1,601 @@
+{
+  "packages": [
+    {
+      "id": "inputstream.adaptive",
+      "version": "22.3.24",
+      "paths": {
+        "android-aarch64": "inputstream.adaptive+android-aarch64/inputstream.adaptive-22.3.24.zip",
+        "android-armv7": "inputstream.adaptive+android-armv7/inputstream.adaptive-22.3.24.zip",
+        "osx-arm64": "inputstream.adaptive+osx-arm64/inputstream.adaptive-22.3.24.zip",
+        "osx-x86_64": "inputstream.adaptive+osx-x86_64/inputstream.adaptive-22.3.24.zip",
+        "windows-arm64": "inputstream.adaptive+windows-arm64/inputstream.adaptive-22.3.24.zip",
+        "windows-i686": "inputstream.adaptive+windows-i686/inputstream.adaptive-22.3.24.zip",
+        "windows-x86_64": "inputstream.adaptive+windows-x86_64/inputstream.adaptive-22.3.24.zip"
+      }
+    },
+    {
+      "id": "inputstream.ffmpegdirect",
+      "version": "22.2.12",
+      "paths": {
+        "android-aarch64": "inputstream.ffmpegdirect+android-aarch64/inputstream.ffmpegdirect-22.2.12.zip",
+        "android-armv7": "inputstream.ffmpegdirect+android-armv7/inputstream.ffmpegdirect-22.2.12.zip",
+        "osx-arm64": "inputstream.ffmpegdirect+osx-arm64/inputstream.ffmpegdirect-22.2.12.zip",
+        "osx-x86_64": "inputstream.ffmpegdirect+osx-x86_64/inputstream.ffmpegdirect-22.2.12.zip",
+        "windows-arm64": "inputstream.ffmpegdirect+windows-arm64/inputstream.ffmpegdirect-22.2.12.zip",
+        "windows-i686": "inputstream.ffmpegdirect+windows-i686/inputstream.ffmpegdirect-22.2.12.zip",
+        "windows-x86_64": "inputstream.ffmpegdirect+windows-x86_64/inputstream.ffmpegdirect-22.2.12.zip"
+      }
+    },
+    {
+      "id": "inputstream.rtmp",
+      "version": "22.1.3",
+      "paths": {
+        "android-aarch64": "inputstream.rtmp+android-aarch64/inputstream.rtmp-22.1.3.zip",
+        "android-armv7": "inputstream.rtmp+android-armv7/inputstream.rtmp-22.1.3.zip",
+        "osx-arm64": "inputstream.rtmp+osx-arm64/inputstream.rtmp-22.1.3.zip",
+        "osx-x86_64": "inputstream.rtmp+osx-x86_64/inputstream.rtmp-22.1.3.zip",
+        "windows-arm64": "inputstream.rtmp+windows-arm64/inputstream.rtmp-22.1.3.zip",
+        "windows-i686": "inputstream.rtmp+windows-i686/inputstream.rtmp-22.1.3.zip",
+        "windows-x86_64": "inputstream.rtmp+windows-x86_64/inputstream.rtmp-22.1.3.zip"
+      }
+    },
+    {
+      "id": "script.module.libmediathek4",
+      "version": "1.0.0",
+      "paths": {
+        "all": "script.module.libmediathek4/script.module.libmediathek4-1.0.0.zip"
+      }
+    },
+    {
+      "id": "script.module.certifi",
+      "version": "2023.5.7",
+      "paths": {
+        "all": "script.module.certifi/script.module.certifi-2023.5.7.zip"
+      }
+    },
+    {
+      "id": "script.module.chardet",
+      "version": "5.1.0",
+      "paths": {
+        "all": "script.module.chardet/script.module.chardet-5.1.0.zip"
+      }
+    },
+    {
+      "id": "script.module.idna",
+      "version": "3.10.0",
+      "paths": {
+        "all": "script.module.idna/script.module.idna-3.10.0.zip"
+      }
+    },
+    {
+      "id": "script.module.urllib3",
+      "version": "2.2.3",
+      "paths": {
+        "all": "script.module.urllib3/script.module.urllib3-2.2.3.zip"
+      }
+    },
+    {
+      "id": "script.module.requests",
+      "version": "2.31.0",
+      "paths": {
+        "all": "script.module.requests/script.module.requests-2.31.0.zip"
+      }
+    },
+    {
+      "id": "script.module.libarte",
+      "version": "2.0.2",
+      "paths": {
+        "all": "script.module.libarte/script.module.libarte-2.0.2.zip"
+      }
+    },
+    {
+      "id": "plugin.audio.arteconcert",
+      "version": "2.0.1",
+      "paths": {
+        "all": "plugin.audio.arteconcert/plugin.audio.arteconcert-2.0.1.zip"
+      }
+    },
+    {
+      "id": "plugin.audio.mixcloud",
+      "version": "3.0.2",
+      "paths": {
+        "all": "plugin.audio.mixcloud/plugin.audio.mixcloud-3.0.2.zip"
+      }
+    },
+    {
+      "id": "script.module.xmltodict",
+      "version": "0.12.0+matrix.2",
+      "paths": {
+        "all": "script.module.xmltodict/script.module.xmltodict-0.12.0+matrix.2.zip"
+      }
+    },
+    {
+      "id": "plugin.audio.podcasts",
+      "version": "2.3.3",
+      "paths": {
+        "all": "plugin.audio.podcasts/plugin.audio.podcasts-2.3.3.zip"
+      }
+    },
+    {
+      "id": "script.module.xbmcswift2",
+      "version": "19.0.7",
+      "paths": {
+        "all": "script.module.xbmcswift2/script.module.xbmcswift2-19.0.7.zip"
+      }
+    },
+    {
+      "id": "plugin.audio.radio_de",
+      "version": "3.0.9+matrix.2",
+      "paths": {
+        "all": "plugin.audio.radio_de/plugin.audio.radio_de-3.0.9+matrix.2.zip"
+      }
+    },
+    {
+      "id": "plugin.audio.radiobrowser",
+      "version": "2.0.0",
+      "paths": {
+        "all": "plugin.audio.radiobrowser/plugin.audio.radiobrowser-2.0.0.zip"
+      }
+    },
+    {
+      "id": "plugin.audio.somafm",
+      "version": "2.0.1",
+      "paths": {
+        "all": "plugin.audio.somafm/plugin.audio.somafm-2.0.1.zip"
+      }
+    },
+    {
+      "id": "plugin.audio.soundcloud",
+      "version": "4.1.0",
+      "paths": {
+        "all": "plugin.audio.soundcloud/plugin.audio.soundcloud-4.1.0.zip"
+      }
+    },
+    {
+      "id": "script.module.routing",
+      "version": "0.2.3+matrix.1",
+      "paths": {
+        "all": "script.module.routing/script.module.routing-0.2.3+matrix.1.zip"
+      }
+    },
+    {
+      "id": "plugin.audio.vrt.radio",
+      "version": "0.1.4+matrix.1",
+      "paths": {
+        "all": "plugin.audio.vrt.radio/plugin.audio.vrt.radio-0.1.4+matrix.1.zip"
+      }
+    },
+    {
+      "id": "plugin.video.ardaktuell",
+      "version": "1.1.1",
+      "paths": {
+        "all": "plugin.video.ardaktuell/plugin.video.ardaktuell-1.1.1.zip"
+      }
+    },
+    {
+      "id": "script.module.libard",
+      "version": "6.0.3",
+      "paths": {
+        "all": "script.module.libard/script.module.libard-6.0.3.zip"
+      }
+    },
+    {
+      "id": "plugin.video.ardmediathek_de",
+      "version": "6.0.0",
+      "paths": {
+        "all": "plugin.video.ardmediathek_de/plugin.video.ardmediathek_de-6.0.0.zip"
+      }
+    },
+    {
+      "id": "plugin.video.artemediathek",
+      "version": "2.0.1",
+      "paths": {
+        "all": "plugin.video.artemediathek/plugin.video.artemediathek-2.0.1.zip"
+      }
+    },
+    {
+      "id": "script.module.pysocks",
+      "version": "1.7.0+matrix.1",
+      "paths": {
+        "all": "script.module.pysocks/script.module.pysocks-1.7.0+matrix.1.zip"
+      }
+    },
+    {
+      "id": "script.module.inputstreamhelper",
+      "version": "0.8.6",
+      "paths": {
+        "all": "script.module.inputstreamhelper/script.module.inputstreamhelper-0.8.6.zip"
+      }
+    },
+    {
+      "id": "script.module.soupsieve",
+      "version": "2.4.1",
+      "paths": {
+        "all": "script.module.soupsieve/script.module.soupsieve-2.4.1.zip"
+      }
+    },
+    {
+      "id": "script.module.beautifulsoup4",
+      "version": "4.12.2",
+      "paths": {
+        "all": "script.module.beautifulsoup4/script.module.beautifulsoup4-4.12.2.zip"
+      }
+    },
+    {
+      "id": "script.module.unidecode",
+      "version": "1.3.6",
+      "paths": {
+        "all": "script.module.unidecode/script.module.unidecode-1.3.6.zip"
+      }
+    },
+    {
+      "id": "plugin.video.cbc",
+      "version": "4.0.23+matrix.1",
+      "paths": {
+        "all": "plugin.video.cbc/plugin.video.cbc-4.0.23+matrix.1.zip"
+      }
+    },
+    {
+      "id": "script.module.t1mlib",
+      "version": "4.0.9",
+      "paths": {
+        "all": "script.module.t1mlib/script.module.t1mlib-4.0.9.zip"
+      }
+    },
+    {
+      "id": "plugin.video.cbcnews",
+      "version": "4.0.0",
+      "paths": {
+        "all": "plugin.video.cbcnews/plugin.video.cbcnews-4.0.0.zip"
+      }
+    },
+    {
+      "id": "script.module.six",
+      "version": "1.16.0+matrix.1",
+      "paths": {
+        "all": "script.module.six/script.module.six-1.16.0+matrix.1.zip"
+      }
+    },
+    {
+      "id": "script.module.kodi-six",
+      "version": "0.1.3.1",
+      "paths": {
+        "all": "script.module.kodi-six/script.module.kodi-six-0.1.3.1.zip"
+      }
+    },
+    {
+      "id": "plugin.video.dailymotion_com",
+      "version": "2.4.5",
+      "paths": {
+        "all": "plugin.video.dailymotion_com/plugin.video.dailymotion_com-2.4.5.zip"
+      }
+    },
+    {
+      "id": "plugin.video.youtube",
+      "version": "7.4.4",
+      "paths": {
+        "all": "plugin.video.youtube/plugin.video.youtube-7.4.4.zip"
+      }
+    },
+    {
+      "id": "plugin.video.vimeo",
+      "version": "6.0.4",
+      "paths": {
+        "all": "plugin.video.vimeo/plugin.video.vimeo-6.0.4.zip"
+      }
+    },
+    {
+      "id": "plugin.video.documentaryheaven",
+      "version": "1.0.1+matrix.1",
+      "paths": {
+        "all": "plugin.video.documentaryheaven/plugin.video.documentaryheaven-1.0.1+matrix.1.zip"
+      }
+    },
+    {
+      "id": "script.module.future",
+      "version": "1.0.0+matrix.1",
+      "paths": {
+        "all": "script.module.future/script.module.future-1.0.0+matrix.1.zip"
+      }
+    },
+    {
+      "id": "script.module.webencodings",
+      "version": "0.5.1+matrix.2",
+      "paths": {
+        "all": "script.module.webencodings/script.module.webencodings-0.5.1+matrix.2.zip"
+      }
+    },
+    {
+      "id": "script.module.html5lib",
+      "version": "1.1.0+matrix.1",
+      "paths": {
+        "all": "script.module.html5lib/script.module.html5lib-1.1.0+matrix.1.zip"
+      }
+    },
+    {
+      "id": "plugin.video.dumpert",
+      "version": "1.1.14+matrix.1",
+      "paths": {
+        "all": "plugin.video.dumpert/plugin.video.dumpert-1.1.14+matrix.1.zip"
+      }
+    },
+    {
+      "id": "plugin.video.esa",
+      "version": "1.4.0+matrix.1",
+      "paths": {
+        "all": "plugin.video.esa/plugin.video.esa-1.4.0+matrix.1.zip"
+      }
+    },
+    {
+      "id": "script.module.requests-cache",
+      "version": "0.5.2+matrix.2",
+      "paths": {
+        "all": "script.module.requests-cache/script.module.requests-cache-0.5.2+matrix.2.zip"
+      }
+    },
+    {
+      "id": "plugin.video.filmarkivet",
+      "version": "3.3.0+matrix.1",
+      "paths": {
+        "all": "plugin.video.filmarkivet/plugin.video.filmarkivet-3.3.0+matrix.1.zip"
+      }
+    },
+    {
+      "id": "plugin.video.nrk",
+      "version": "4.11.1",
+      "paths": {
+        "all": "plugin.video.nrk/plugin.video.nrk-4.11.1.zip"
+      }
+    },
+    {
+      "id": "plugin.video.pbskids",
+      "version": "4.0.1",
+      "paths": {
+        "all": "plugin.video.pbskids/plugin.video.pbskids-4.0.1.zip"
+      }
+    },
+    {
+      "id": "script.module.simplecache",
+      "version": "2.0.2",
+      "paths": {
+        "all": "script.module.simplecache/script.module.simplecache-2.0.2.zip"
+      }
+    },
+    {
+      "id": "script.module.dateutil",
+      "version": "2.8.2",
+      "paths": {
+        "all": "script.module.dateutil/script.module.dateutil-2.8.2.zip"
+      }
+    },
+    {
+      "id": "pvr.iptvsimple",
+      "version": "22.7.1",
+      "paths": {
+        "android-aarch64": "pvr.iptvsimple+android-aarch64/pvr.iptvsimple-22.7.1.zip",
+        "android-armv7": "pvr.iptvsimple+android-armv7/pvr.iptvsimple-22.7.1.zip",
+        "osx-arm64": "pvr.iptvsimple+osx-arm64/pvr.iptvsimple-22.7.1.zip",
+        "osx-x86_64": "pvr.iptvsimple+osx-x86_64/pvr.iptvsimple-22.7.1.zip",
+        "windows-arm64": "pvr.iptvsimple+windows-arm64/pvr.iptvsimple-22.7.1.zip",
+        "windows-i686": "pvr.iptvsimple+windows-i686/pvr.iptvsimple-22.7.1.zip",
+        "windows-x86_64": "pvr.iptvsimple+windows-x86_64/pvr.iptvsimple-22.7.1.zip"
+      }
+    },
+    {
+      "id": "service.iptv.manager",
+      "version": "0.2.5+matrix.1",
+      "paths": {
+        "all": "service.iptv.manager/service.iptv.manager-0.2.5+matrix.1.zip"
+      }
+    },
+    {
+      "id": "plugin.video.plutotv",
+      "version": "1.6.2",
+      "paths": {
+        "all": "plugin.video.plutotv/plugin.video.plutotv-1.6.2.zip"
+      }
+    },
+    {
+      "id": "plugin.video.redbull.tv",
+      "version": "3.2.2+matrix.1",
+      "paths": {
+        "all": "plugin.video.redbull.tv/plugin.video.redbull.tv-3.2.2+matrix.1.zip"
+      }
+    },
+    {
+      "id": "script.module.pytz",
+      "version": "2023.3.0+matrix.1",
+      "paths": {
+        "all": "script.module.pytz/script.module.pytz-2023.3.0+matrix.1.zip"
+      }
+    },
+    {
+      "id": "script.module.pyscrypt",
+      "version": "1.6.2+matrix.1",
+      "paths": {
+        "all": "script.module.pyscrypt/script.module.pyscrypt-1.6.2+matrix.1.zip"
+      }
+    },
+    {
+      "id": "script.module.pyaes",
+      "version": "1.6.1+matrix.1",
+      "paths": {
+        "all": "script.module.pyaes/script.module.pyaes-1.6.1+matrix.1.zip"
+      }
+    },
+    {
+      "id": "resource.images.retrospect",
+      "version": "1.0.24",
+      "paths": {
+        "all": "resource.images.retrospect/resource.images.retrospect-1.0.24.zip"
+      }
+    },
+    {
+      "id": "script.module.typing_extensions",
+      "version": "4.7.1",
+      "paths": {
+        "all": "script.module.typing_extensions/script.module.typing_extensions-4.7.1.zip"
+      }
+    },
+    {
+      "id": "script.module.pyjwt",
+      "version": "2.8.0",
+      "paths": {
+        "all": "script.module.pyjwt/script.module.pyjwt-2.8.0.zip"
+      }
+    },
+    {
+      "id": "plugin.video.retrospect",
+      "version": "5.7.40",
+      "paths": {
+        "all": "plugin.video.retrospect/plugin.video.retrospect-5.7.40.zip"
+      }
+    },
+    {
+      "id": "plugin.video.sportschau",
+      "version": "6.0.0",
+      "paths": {
+        "all": "plugin.video.sportschau/plugin.video.sportschau-6.0.0.zip"
+      }
+    },
+    {
+      "id": "plugin.video.svtplay",
+      "version": "5.1.21+matrix.1",
+      "paths": {
+        "all": "plugin.video.svtplay/plugin.video.svtplay-5.1.21+matrix.1.zip"
+      }
+    },
+    {
+      "id": "script.module.addon.signals",
+      "version": "0.0.6+matrix.1",
+      "paths": {
+        "all": "script.module.addon.signals/script.module.addon.signals-0.0.6+matrix.1.zip"
+      }
+    },
+    {
+      "id": "script.module.infotagger",
+      "version": "0.1.0",
+      "paths": {
+        "all": "script.module.infotagger/script.module.infotagger-0.1.0.zip"
+      }
+    },
+    {
+      "id": "script.module.jurialmunkey",
+      "version": "0.2.39",
+      "paths": {
+        "all": "script.module.jurialmunkey/script.module.jurialmunkey-0.2.39.zip"
+      }
+    },
+    {
+      "id": "script.module.qrcode",
+      "version": "6.1.0+matrix.3",
+      "paths": {
+        "all": "script.module.qrcode/script.module.qrcode-6.1.0+matrix.3.zip"
+      }
+    },
+    {
+      "id": "plugin.video.themoviedb.helper",
+      "version": "6.22.7",
+      "paths": {
+        "all": "plugin.video.themoviedb.helper/plugin.video.themoviedb.helper-6.22.7.zip"
+      }
+    },
+    {
+      "id": "plugin.video.tvokids",
+      "version": "4.0.0",
+      "paths": {
+        "all": "plugin.video.tvokids/plugin.video.tvokids-4.0.0.zip"
+      }
+    },
+    {
+      "id": "resource.images.studios.white",
+      "version": "0.0.34",
+      "paths": {
+        "all": "resource.images.studios.white/resource.images.studios.white-0.0.34.zip"
+      }
+    },
+    {
+      "id": "plugin.video.vrt.nu",
+      "version": "2.5.50+matrix.1",
+      "paths": {
+        "all": "plugin.video.vrt.nu/plugin.video.vrt.nu-2.5.50+matrix.1.zip"
+      }
+    },
+    {
+      "id": "pvr.plutotv",
+      "version": "22.3.2",
+      "paths": {
+        "android-aarch64": "pvr.plutotv+android-aarch64/pvr.plutotv-22.3.2.zip",
+        "android-armv7": "pvr.plutotv+android-armv7/pvr.plutotv-22.3.2.zip",
+        "osx-arm64": "pvr.plutotv+osx-arm64/pvr.plutotv-22.3.2.zip",
+        "osx-x86_64": "pvr.plutotv+osx-x86_64/pvr.plutotv-22.3.2.zip",
+        "windows-arm64": "pvr.plutotv+windows-arm64/pvr.plutotv-22.3.2.zip",
+        "windows-i686": "pvr.plutotv+windows-i686/pvr.plutotv-22.3.2.zip",
+        "windows-x86_64": "pvr.plutotv+windows-x86_64/pvr.plutotv-22.3.2.zip"
+      }
+    },
+    {
+      "id": "resource.images.weathericons.white",
+      "version": "0.0.6",
+      "paths": {
+        "all": "resource.images.weathericons.white/resource.images.weathericons.white-0.0.6.zip"
+      }
+    },
+    {
+      "id": "script.globalsearch",
+      "version": "9.2.1",
+      "paths": {
+        "all": "script.globalsearch/script.globalsearch-9.2.1.zip"
+      }
+    },
+    {
+      "id": "script.image.resource.select",
+      "version": "3.0.2",
+      "paths": {
+        "all": "script.image.resource.select/script.image.resource.select-3.0.2.zip"
+      }
+    },
+    {
+      "id": "script.skin.info.service",
+      "version": "2.0.3",
+      "paths": {
+        "all": "script.skin.info.service/script.skin.info.service-2.0.3.zip"
+      }
+    },
+    {
+      "id": "script.skinshortcuts",
+      "version": "3.0.6",
+      "paths": {
+        "all": "script.skinshortcuts/script.skinshortcuts-3.0.6.zip"
+      }
+    },
+    {
+      "id": "script.skinvariables",
+      "version": "2.3.21",
+      "paths": {
+        "all": "script.skinvariables/script.skinvariables-2.3.21.zip"
+      }
+    },
+    {
+      "id": "service.upnext",
+      "version": "1.5.0",
+      "paths": {
+        "all": "service.upnext/service.upnext-1.5.0.zip"
+      }
+    },
+    {
+      "id": "skin.arctic.zephyr.martian",
+      "version": "4.1.13",
+      "paths": {
+        "all": "skin.arctic.zephyr.martian/skin.arctic.zephyr.martian-4.1.13.zip"
+      }
+    },
+    {
+      "id": "weather.openmeteo",
+      "version": "1.0.29",
+      "paths": {
+        "all": "weather.openmeteo/weather.openmeteo-1.0.29.zip"
+      }
+    }
+  ]
+}

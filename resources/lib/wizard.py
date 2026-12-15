@@ -5,6 +5,7 @@ import xbmc
 import xbmcgui
 
 import aether
+import ai
 import diggz
 import installer
 import maintenance
@@ -17,7 +18,7 @@ TITLE = 'Holtenbronx Wizard %s' % BUILD_VERSION
 def _about():
     xbmcgui.Dialog().ok(
         TITLE,
-        'Builds: Aether (Arctic Fuse 3) en %s.' % BUILD_NAME,
+        'Builds: AI Holtenbronx (Arctic Zephyr Martian), Aether (Arctic Fuse 3) en %s.' % BUILD_NAME,
         'Open-source wizard (GPL-3.0): installeert een Kodi-build en voert '
         'onderhoud uit. Zonder zenders of streams; die stel je zelf in.')
 
@@ -56,12 +57,16 @@ def _set_setting(setting, value):
 
 def run():
     # Check of de builds al aanwezig zijn voor dynamische tekst
+    ai_status = "bijwerken" if ai._known(ai.SKIN_ID) else "installeren"
     aether_status = "bijwerken" if aether._known(aether.SKIN_ID) else "installeren"
     nova_status = "bijwerken" if installer._addon_known('skin.nova') else "installeren"
 
     items = [
+        f'AI Holtenbronx-build {ai_status} (Arctic Zephyr Martian)',
+        'AI Holtenbronx: menu en instellingen herstellen',
+        'AI Holtenbronx: fresh install (schoon opnieuw)',
         f'Aether-build {aether_status} (Arctic Fuse 3)',
-        'Menu en instellingen herstellen',
+        'Aether: menu en instellingen herstellen',
         f'NOVA-build {nova_status}',
         'NOVA herstellen (favorieten, skin en Xstraem)',
         'Onderhoud',
@@ -75,20 +80,26 @@ def run():
         if c < 0:
             return
         if c == 0:
-            aether.install()
+            ai.install()
         elif c == 1:
-            aether.restore()
+            ai.restore()
         elif c == 2:
-            installer.install()
+            ai.fresh_install()
         elif c == 3:
-            installer.restore_nova()
+            aether.install()
         elif c == 4:
-            maintenance.menu()
+            aether.restore()
         elif c == 5:
-            diggz.menu()
+            installer.install()
         elif c == 6:
-            _expert_settings()
+            installer.restore_nova()
         elif c == 7:
+            maintenance.menu()
+        elif c == 8:
+            diggz.menu()
+        elif c == 9:
+            _expert_settings()
+        elif c == 10:
             _about()
 
 

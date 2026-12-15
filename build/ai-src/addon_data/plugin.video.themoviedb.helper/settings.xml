@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<settings version="2">
+    <setting id="language">45</setting>
+    <setting id="startup_notifications">false</setting>
+    <setting id="sync_notifications">false</setting>
+    <setting id="connection_notifications">false</setting>
+    <setting id="default_player_movies">xstraem.json play_movie</setting>
+    <setting id="default_player_episodes">xstraem.json play_episode</setting>
+</settings>

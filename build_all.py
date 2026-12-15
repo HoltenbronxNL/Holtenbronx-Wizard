@@ -9,6 +9,7 @@
 """
 import hashlib
 import os
+import re
 import shutil
 import zipfile
 
@@ -79,6 +80,24 @@ def _prepare_skin(dest):
         f.write(xml)
 
 
+def build_ai_config_zip():
+    """Bouw build/ai-config.zip en resources/ai-config.zip vanuit build/ai-src."""
+    src = os.path.join(REPO, 'build', 'ai-src')
+    out = os.path.join(REPO, 'build', 'ai-config.zip')
+    if os.path.isfile(out):
+        os.remove(out)
+    _zip_tree(src, out)
+    shutil.copy2(out, os.path.join(REPO, 'resources', 'ai-config.zip'))
+    return out
+
+
+def _wizard_version():
+    with open(os.path.join(REPO, 'addon.xml'), encoding='utf-8') as f:
+        xml = f.read()
+    m = re.search(r'<addon[^>]*version="([^"]+)"', xml)
+    return m.group(1) if m else '0.0.0'
+
+
 def build_build_zip():
     s = _stage()
     skin_dst = os.path.join(s, 'skin.nova')
@@ -113,7 +132,7 @@ def build_wizard_zip():
                     ignore=shutil.ignore_patterns('__pycache__', '*.pyc', 'nova-build.zip'))
     shutil.copy2(os.path.join(REPO, 'build', 'nova-build.zip'),
                  os.path.join(wiz, 'resources', 'nova-build.zip'))
-    out = os.path.join(REPO, 'plugin.program.novawizard-1.2.0.zip')
+    out = os.path.join(REPO, 'plugin.program.novawizard-%s.zip' % _wizard_version())
     _zip_tree(s, out)
     return out
 
@@ -132,9 +151,10 @@ def build_repo_dir():
     if os.path.isdir(out):
         shutil.rmtree(out, ignore_errors=True)
     os.makedirs(out)
+    wiz_ver = _wizard_version()
     items = [
-        ('plugin.program.novawizard', '1.2.0',
-         os.path.join(REPO, 'plugin.program.novawizard-1.2.0.zip'),
+        ('plugin.program.novawizard', wiz_ver,
+         os.path.join(REPO, 'plugin.program.novawizard-%s.zip' % wiz_ver),
          os.path.join(REPO, 'addon.xml')),
         ('plugin.video.xstraem', '3.7.0', XSTRAEM_ZIP,
          os.path.join(XSTRAEM_ADDON_SRC, 'addon.xml')),
@@ -162,6 +182,7 @@ if __name__ == '__main__':
     bundled = os.path.join(REPO, 'resources', 'nova-build.zip')
     if os.path.isfile(bundled):
         os.remove(bundled)
+    print('ai config    :', os.path.basename(build_ai_config_zip()))
     print('build zip    :', os.path.basename(build_build_zip()))
     print('wizard zip   :', os.path.basename(build_wizard_zip()))
     print('repository zip:', os.path.basename(build_repository_zip()))

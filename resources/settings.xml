@@ -14,7 +14,12 @@
     </category>
     <category id="auto" label="Automatisch">
       <group id="1">
-        <setting id="auto_install" type="boolean" label="Aether automatisch installeren als de skin ontbreekt">
+        <setting id="ai_auto_install" type="boolean" label="AI Holtenbronx automatisch installeren als geen build is geinstalleerd">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="auto_install" type="boolean" label="Aether automatisch installeren als de Aether-skin ontbreekt">
           <level>0</level>
           <default>true</default>
           <control type="toggle"/>
@@ -29,7 +34,7 @@
           <default>true</default>
           <control type="toggle"/>
         </setting>
-        <setting id="update_base_url" type="string" label="Updatebron (addons.xml / aether.json)">
+        <setting id="update_base_url" type="string" label="Updatebron (addons.xml / aether.json / ai.json)">
           <level>0</level>
           <default>https://holtenbronxnl.github.io/Holtenbronx-Wizard/kodi/</default>
           <constraints><allowempty>false</allowempty></constraints>

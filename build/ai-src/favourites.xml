@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<favourites>
+    <favourite name="AI Holtenbronx" thumb="DefaultAddonProgram.png">ActivateWindow(Programs,plugin://plugin.program.novawizard/,return)</favourite>
+    <favourite name="Films (TMDb)" thumb="DefaultMovies.png">ActivateWindow(Videos,plugin://plugin.video.themoviedb.helper/?info=popular&amp;tmdb_type=movie,return)</favourite>
+    <favourite name="Series (TMDb)" thumb="DefaultTVShows.png">ActivateWindow(Videos,plugin://plugin.video.themoviedb.helper/?info=popular&amp;tmdb_type=tv,return)</favourite>
+    <favourite name="Live TV" thumb="DefaultAddonPVRClient.png">ActivateWindow(TVChannels)</favourite>
+    <favourite name="TV-gids" thumb="DefaultAddonPVRClient.png">ActivateWindow(TVGuide)</favourite>
+    <favourite name="Xstraem" thumb="DefaultAddonVideo.png">ActivateWindow(Videos,plugin://plugin.video.xstraem/,return)</favourite>
+    <favourite name="YouTube" thumb="DefaultAddonVideo.png">ActivateWindow(Videos,plugin://plugin.video.youtube/,return)</favourite>
+    <favourite name="VRT MAX" thumb="DefaultAddonVideo.png">ActivateWindow(Videos,plugin://plugin.video.vrt.nu/,return)</favourite>
+    <favourite name="Radio Browser" thumb="DefaultAudio.png">ActivateWindow(Music,plugin://plugin.audio.radiobrowser/,return)</favourite>
+    <favourite name="Weer" thumb="DefaultAddonWeather.png">ActivateWindow(Weather)</favourite>
+    <favourite name="Zoeken (TMDb)" thumb="DefaultAddonsSearch.png">ActivateWindow(Videos,plugin://plugin.video.themoviedb.helper/?info=search&amp;tmdb_type=both,return)</favourite>
+    <favourite name="Instellingen" thumb="DefaultAddonProgram.png">ActivateWindow(Settings)</favourite>
+</favourites>

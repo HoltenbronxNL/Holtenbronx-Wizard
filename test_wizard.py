@@ -1,26 +1,27 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Test-script voor de Holtenbronx Wizard v1.4.12.
+"""Test-script voor de Holtenbronx Wizard v1.5.0.
 
 Run dit VOOR installatie op je PC om te verifiëren dat de zip intact is.
 Dit script controleert:
 1. Zip-integriteit (geen corrupte bestanden)
-2. Versie-correctheid (moet 1.4.12 zijn)
+2. Versie-correctheid (moet 1.5.0 zijn)
 3. Syntax-check van alle Python-modules
-4. Aanwezigheid van kritieke fixes (temp-fallback, long-path, hash-staging)
+4. Aanwezigheid van kritieke fixes (temp-fallback, long-path, hash-staging, AI-build)
 
 Gebruik: python test_wizard.py
 """
 
 import ast
 import hashlib
+import json
 import os
 import re
 import sys
 import zipfile
 
-ZIP_PATH = 'plugin.program.novawizard-1.4.12.zip'
-EXPECTED_VERSION = '1.4.12'
+ZIP_PATH = 'plugin.program.novawizard-1.5.0.zip'
+EXPECTED_VERSION = '1.5.0'
 
 
 def test_zip_integrity():
@@ -64,7 +65,7 @@ def test_version():
 def test_syntax():
     """Controleer syntax van alle Python-modules."""
     print('[TEST 3] Syntax-check modules...')
-    modules = ['aether.py', 'diggz.py', 'installer.py',
+    modules = ['aether.py', 'ai.py', 'diggz.py', 'installer.py',
                'maintenance.py', 'updater.py', 'wizard.py']
     z = zipfile.ZipFile(ZIP_PATH)
     for mod in modules:
@@ -116,12 +117,48 @@ def test_fixes():
         return False
     print('  OK: NOVA-herstel aanwezig')
 
+    # Check 6: AI-buildmodule en manifest
+    ai = z.read('plugin.program.novawizard/resources/lib/ai.py').decode()
+    for needle in ('SKIN_ID', 'ai-config.zip', 'def fresh_install', 'plugin.video.xstraem'):
+        if needle not in ai:
+            print('  FOUT: %s ontbreekt in ai.py' % needle)
+            return False
+    manifest = json.loads(z.read('plugin.program.novawizard/resources/lib/ai_manifest.json').decode())
+    ids = {p['id'] for p in manifest.get('packages', [])}
+    for required in ('skin.arctic.zephyr.martian', 'plugin.video.themoviedb.helper',
+                     'script.skinshortcuts', 'script.skinvariables',
+                     'inputstream.adaptive', 'pvr.iptvsimple'):
+        if required not in ids:
+            print('  FOUT: %s ontbreekt in ai_manifest.json' % required)
+            return False
+    if 'script.module.pil' in ids:
+        print('  FOUT: script.module.pil hoort niet in manifest (Kodi-provided)')
+        return False
+    print('  OK: AI-buildmodule en manifest (%d pakketten)' % len(ids))
+
+    # Check 7: AI-configzip in de wizard
+    import io
+    with zipfile.ZipFile(io.BytesIO(z.read('plugin.program.novawizard/resources/ai-config.zip'))) as cz:
+        names = set(cz.namelist())
+        for required in ('ai-version.json', 'favourites.xml',
+                         'addon_data/skin.arctic.zephyr.martian/settings.xml',
+                         'addon_data/script.skinshortcuts/skin.arctic.zephyr.martian.userdata.json',
+                         'addon_data/plugin.video.themoviedb.helper/players/xstraem.json'):
+            if required not in names:
+                print('  FOUT: %s ontbreekt in ai-config.zip' % required)
+                return False
+        data = json.loads(cz.read('addon_data/script.skinshortcuts/skin.arctic.zephyr.martian.userdata.json').decode())
+        if 'discover.widgets' not in data.get('menus', {}):
+            print('  FOUT: AI widgets ontbreken in skinshortcuts-config')
+            return False
+    print('  OK: ai-config.zip compleet')
+
     return True
 
 
 def main():
     print('=' * 60)
-    print('Holtenbronx Wizard v1.4.12 - Installatie-test')
+    print('Holtenbronx Wizard v1.5.0 - Installatie-test')
     print('=' * 60)
 
     tests = [test_zip_integrity, test_version, test_syntax, test_fixes]

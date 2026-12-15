@@ -4,19 +4,32 @@ Eén klik en Kodi staat klaar. De wizard installeert een complete Kodi 22-build 
 voert onderhoud uit. Er zitten **geen** zenders, streams of accountgegevens in de
 build; die stel je zelf in (bijvoorbeeld met Xstraem).
 
-**Laatste release: [v1.4.5](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/tag/v1.4.5)**
+**Laatste release: [v1.5.0](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/tag/v1.5.0)**
 ([downloads](#downloaden) · [controlegetallen](SHA256SUMS.txt))
 
-![Aether: spotlight met fanart, beoordeling en speelduur](docs/aether-spotlight.png)
+![AI Holtenbronx: nieuwe Kodi 22-build](docs/ai-holtenbronx.jpg)
 
-## Twee builds
+## Drie builds
 
 | Build | Skin | Voor wie |
 |---|---|---|
+| **AI Holtenbronx** (nieuw) | Arctic Zephyr (martian) | de complete build: films, series, live-tv, muziek, nieuws, kids, weer en widgets in één |
 | **Aether** | Arctic Fuse 3 | moderne streaming-look met spotlight en widgetrijen |
 | NOVA | skin.nova | lichte, rustige indeling met IPTV-menu's |
 
-### Aether (aanbevolen)
+### AI Holtenbronx (nieuw)
+
+- eigen donkerblauwe look met cyaan/violet accenten en AI Holtenbronx-logo
+- menu: **Ontdek · Films · Series · Live TV · Kids · Muziek & Radio · Video · Nieuws & Docs · Weer · Add-ons · Zoeken · Instellingen**
+- per menu eigen widgetrijen: TMDb Trending, Populair, Nu in de bioscoop, Vandaag op TV, Xstraem verder kijken, YouTube, radio, nieuws en documentaires
+- **Xstraem** standaard meegeïnstalleerd en gekoppeld als TMDb Helper-speler
+- live-tv en TV-gids via je eigen Xtream/M3U-provider (IPTV Simple + Pluto TV)
+- Nederlands menu, Nederlandse widgettitels, TMDb Helper in het Nederlands
+- weer via Open-Meteo, zoeken via TMDb Helper en Global Search, volgende aflevering via Up Next
+- 80+ legale add-ons en modules: YouTube, VRT MAX, Retrospect, Dumpert, Pluto TV, NPO/RTL via Xstraem, radio (Radio Browser, SomaFM, VRT, Radio.de, SoundCloud, Mixcloud, podcasts), ARD/ARTE, CBC, SVT, NRK, PBS Kids, Red Bull TV, ESA, Vimeo, Dailymotion en meer
+- eigen build-config: `build/ai-config.zip` (bron in `build/ai-src/`, logo's in `build/ai-assets/`)
+
+### Aether
 
 - spotlight met fanart, clearlogo, beoordeling en speelduur
 - rijen met Trending films, Trending series, populaire films en nieuwe films (TMDb)
@@ -34,10 +47,11 @@ build; die stel je zelf in (bijvoorbeeld met Xstraem).
 
 | Bestand | Wat het is | Download |
 |---|---|---|
-| Repository 1.1.2 | verplicht voor installatie en updates | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.4.5/repository.holtenbronx-1.1.2.zip) |
-| Wizard 1.4.5 | de wizard zelf | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.4.5/plugin.program.novawizard-1.4.5.zip) |
-| NOVA-build | volledige NOVA-build (16 MB) | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.4.5/nova-build.zip) |
-| Aether-config | Nederlandse instellingen (los) | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.4.5/aether-config.zip) |
+| Repository 1.1.2 | verplicht voor installatie en updates | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.5.0/repository.holtenbronx-1.1.2.zip) |
+| Wizard 1.5.0 | de wizard zelf | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.5.0/plugin.program.novawizard-1.5.0.zip) |
+| AI-config | AI Holtenbronx-instellingen, menu's en widgets (los) | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.5.0/ai-config.zip) |
+| NOVA-build | volledige NOVA-build (16 MB) | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.5.0/nova-build.zip) |
+| Aether-config | Nederlandse instellingen (los) | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.5.0/aether-config.zip) |
 
 **Controle:** vergelijk je download met `SHA256SUMS.txt`.
 In PowerShell: `Get-FileHash bestand.zip -Algorithm SHA256`.
@@ -57,16 +71,16 @@ Installeer `repository.holtenbronx-1.1.2.zip` (Kodi → Add-ons → Installeren 
 Add-ons → Installeren vanuit repository → **Holtenbronx Repository** →
 Programma-add-ons → **Holtenbronx Wizard**.
 
-Liever direct: installeer `plugin.program.novawizard-1.4.5.zip`.
+Liever direct: installeer `plugin.program.novawizard-1.5.0.zip`.
 
 ### 3. Build plaatsen
 
-Open de wizard en kies **Aether-build installeren (Arctic Fuse 3)** of
-**NOVA-build installeren**. De wizard:
+Open de wizard en kies **AI Holtenbronx-build installeren (Arctic Zephyr Martian)**,
+**Aether-build installeren (Arctic Fuse 3)** of **NOVA-build installeren**. De wizard:
 
-1. plaatst de repository van jurialmunkey (Aether) of de NOVA-bestanden (NOVA),
+1. downloadt en plaatst alle benodigde add-ons rechtstreeks (AI: 80+ pakketten uit de Kodi-mirror, plus Xstraem uit de eigen repository; Aether: jurialmunkey-repository; NOVA: de NOVA-bestanden),
 2. installeert de skin met de benodigde add-ons,
-3. past de Nederlandse menu-indeling en skininstellingen toe,
+3. past de Nederlandse menu-indeling, widgets en skininstellingen toe,
 4. zet de skin actief en herlaadt Kodi.
 
 Daarna: **Menu en instellingen herstellen** als je de indeling ooit terug wilt.
@@ -75,7 +89,7 @@ Daarna: **Menu en instellingen herstellen** als je de indeling ooit terug wilt.
 
 De wizard draait een lichte achtergronddienst:
 
-- ontbreekt de Aether-skin, dan installeert de wizard de build automatisch;
+- ontbreken de AI- en Aether-skin, dan installeert de wizard automatisch de AI Holtenbronx-build (uit te zetten in de instellingen);
 - elke 6 uur wordt gecontroleerd op een nieuwe wizardversie en nieuwe
   build-instellingen;
 - alleen bij een echte versieverhoging wordt iets aangepast;
@@ -94,20 +108,27 @@ volledig opnieuw neer:
   behouden;
 - daarna start Kodi automatisch opnieuw, zodat de schone build direct laadt.
 
-## Wat zit er in de build?
+## Wat zit er in de builds?
 
-- skin Arctic Fuse 3 met de bijbehorende officiële add-ons (TMDb Helper,
-  Skin Variables, Texture Maker, lettertypen en weericonen)
-- legale add-ons: YouTube, VRT NU, Retrospect, ESA, Vimeo, Dailymotion,
+- **AI Holtenbronx**: skin Arctic Zephyr (martian) met 80+ add-ons uit de
+  Kodi-mirror, Xstraem 3.7.0, repository.xstraem, TMDb Helper (Nederlands) met
+  Xstraem als speler, Skin Shortcuts-menu's en widgets, Skin Variables,
+  Global Search, Up Next, Open-Meteo, IPTV Simple, Pluto TV, Inputstream
+  Adaptive/FFmpegDirect/RTMP en alle video-, audio- en nieuwsadd-ons uit het
+  menu. Config: `build/ai-config.zip`, manifest: `resources/lib/ai_manifest.json`
+- **Aether**: skin Arctic Fuse 3 met de bijbehorende officiële add-ons
+  (TMDb Helper, Skin Variables, Texture Maker, lettertypen en weericonen)
+- **NOVA**: skin.nova met Xstraem en bijbehorende repo
+- legale add-ons: YouTube, VRT MAX, Retrospect, ESA, Vimeo, Dailymotion,
   Radio Browser, SomaFM, podcasts, Mixcloud, SoundCloud, Dumpert,
-  OpenSubtitles, CU LRC Lyrics, UpNext en Open-Meteo
+  ARD/ARTE, CBC, SVT, NRK, PBS Kids, Red Bull TV, UpNext, Open-Meteo en meer
 - Nederlandse menustructuur en widgetnamen, opgeslagen in
-  `build/aether-config.zip`
+  `build/ai-config.zip` (AI) en `build/aether-config.zip` (Aether)
 
 ## Onderhoud
 
 - **Menu en instellingen herstellen** – zet de Nederlandse indeling terug
-- **Fresh install** – build schoon opnieuw plaatsen (back-up wordt gemaakt)
+- **Fresh install** – build schoon opnieuw plaatsen (back-up wordt gemaakt); apart voor AI Holtenbronx en Aether
 - **Nu controleren op updates** – direct wizard en build bijwerken
 - **Onderhoud** – pakketten, thumbnails en cache opruimen
 
@@ -115,30 +136,41 @@ volledig opnieuw neer:
 
 ```
 addon.xml                          wizard-definitie (plugin.program.novawizard)
-default.py                         startpunt, ook met ?action=install|restore
+default.py                         startpunt, ook met ?action=ai|ai-fresh|ai-restore|install|restore
+resources/lib/ai.py                AI Holtenbronx-build installeren, herstellen en fresh install
+resources/lib/ai_manifest.json     vaste pakketlijst en mirrorpaden voor de AI-build
 resources/lib/aether.py            Aether-build installeren, herstellen en fresh install
 resources/lib/updater.py           automatische installatie en updates
 resources/lib/installer.py         NOVA-build installeren
 resources/lib/maintenance.py       onderhoud
 resources/lib/wizard.py            menu
 service.py                         achtergronddienst (start bij inloggen)
-resources/aether-config.zip        Nederlandse build-instellingen
+resources/ai-config.zip            AI Holtenbronx-instellingen, menu's en widgets
+resources/aether-config.zip        Nederlandse Aether-instellingen
+build/ai-src/                      bron van ai-config.zip (menu's, widgets, skin-settings, spelers)
+build/ai-assets/                   AI Holtenbronx logo, icoon en achtergrond
+build/ai-config.zip                idem, publiek downloadbaar
 build/aether-config.zip            idem, publiek downloadbaar
 build/nova-build.zip               volledige NOVA-build
+tools/build_ai_config.py           bouwt ai-config.zip vanuit build/ai-src/
 repo/                              addons.xml + md5 + zip-bestanden
 repository.holtenbronx/            repository-add-on (1.1.2)
-docs/                              screenshots
+docs/                              screenshots en AI Holtenbronx-achtergrond/logo
 SHA256SUMS.txt                     controlegetallen van de downloads
 ```
 
 ## Aanroepen zonder menu
 
 ```
-plugin://plugin.program.novawizard/?action=install
+plugin://plugin.program.novawizard/?action=ai
+plugin://plugin.program.novawizard/?action=ai&silent=1
+plugin://plugin.program.novawizard/?action=ai-fresh
+plugin://plugin.program.novawizard/?action=ai-restore
+plugin://plugin.program.novawizard/?action=install        (Aether)
 plugin://plugin.program.novawizard/?action=install&silent=1
-plugin://plugin.program.novawizard/?action=fresh
+plugin://plugin.program.novawizard/?action=fresh          (Aether)
 plugin://plugin.program.novawizard/?action=fresh&silent=1
-plugin://plugin.program.novawizard/?action=restore
+plugin://plugin.program.novawizard/?action=restore        (Aether)
 plugin://plugin.program.novawizard/?action=update
 ```
 
@@ -148,6 +180,7 @@ GPL-3.0. Zie `LICENSE`.
 
 ## Wijzigingen
 
+- **1.5.0** – nieuwe **AI Holtenbronx-build**: Arctic Zephyr (martian), 80+ add-ons, Xstraem als TMDb Helper-speler, eigen menu's en widgets (Ontdek, Films, Series, Live TV, Kids, Muziek & Radio, Video, Nieuws & Docs, Weer, Add-ons, Zoeken, Instellingen), Open-Meteo, AI Holtenbronx-logo/achtergrond en automatische installatie/updates voor de AI-build
 - **1.4.5** - herstart na een automatische build-installatie gebeurt nu betrouwbaar: Kodi sluit af en wordt door een kleine helper opnieuw gestart, zodat de skin direct goed laadt
 - **1.4.4** – Fresh install-knop in de wizard: back-up, build schoon opnieuw plaatsen en Kodi automatisch herstarten; IPTV-account en mediabronnen blijven behouden
 - **1.4.3** – automatische updates pakken altijd de nieuwste feed, ook als GitHub Pages verouderd is

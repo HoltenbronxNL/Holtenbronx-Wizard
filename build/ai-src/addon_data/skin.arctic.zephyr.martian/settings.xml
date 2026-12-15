@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<settings>
+    <setting id="home.vertical" type="bool">true</setting>
+    <setting id="home.vertical.widgets" type="bool">true</setting>
+    <setting id="home.showicons" type="bool">true</setting>
+    <setting id="TMDbHelper.Service" type="bool">true</setting>
+    <setting id="TMDbHelper.EnableBlur" type="bool">false</setting>
+    <setting id="show.reflections" type="bool">true</setting>
+    <setting id="furniture.coloredicons" type="bool">true</setting>
+    <setting id="home.dontshowfanart" type="bool">false</setting>
+    <setting id="homemenu.netflix" type="bool">false</setting>
+    <setting id="home.netflix.autoplay.trailer" type="bool">false</setting>
+    <setting id="focuscolor.name" type="string">ff00e5ff</setting>
+    <setting id="gradientcolor.name" type="string">ff7c4dff</setting>
+    <setting id="BackgroundBrightness" type="string">20</setting>
+    <setting id="BackgroundBrightnessBlur" type="string">40</setting>
+    <setting id="fanart.fallback" type="string">special://profile/addon_data/skin.arctic.zephyr.martian/ai-background.jpg</setting>
+    <setting id="Background.Image" type="string">special://profile/addon_data/skin.arctic.zephyr.martian/ai-background.jpg</setting>
+    <setting id="startupfanart.fallback" type="string">special://profile/addon_data/skin.arctic.zephyr.martian/ai-background.jpg</setting>
+</settings>

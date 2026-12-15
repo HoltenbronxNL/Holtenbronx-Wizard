@@ -2,9 +2,13 @@
 """Holtenbronx Wizard - entry point.
 
 Ondersteunt ook aanroepen zonder menu, bijvoorbeeld vanuit een snelkoppeling:
-  plugin://plugin.program.novawizard/?action=install
-  plugin://plugin.program.novawizard/?action=install&silent=1
-  plugin://plugin.program.novawizard/?action=restore
+  plugin://plugin.program.novawizard/?action=ai
+  plugin://plugin.program.novawizard/?action=ai&silent=1
+  plugin://plugin.program.novawizard/?action=ai-fresh
+  plugin://plugin.program.novawizard/?action=ai-restore
+  plugin://plugin.program.novawizard/?action=install        (Aether)
+  plugin://plugin.program.novawizard/?action=fresh          (Aether)
+  plugin://plugin.program.novawizard/?action=restore        (Aether)
   plugin://plugin.program.novawizard/?action=update
   plugin://plugin.program.novawizard/?action=restart
 """
@@ -17,6 +21,7 @@ import xbmcplugin
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'resources', 'lib'))
 
 import aether  # noqa: E402
+import ai  # noqa: E402
 import diggz  # noqa: E402
 import updater  # noqa: E402
 import wizard  # noqa: E402
@@ -42,7 +47,13 @@ def _close_directory():
 def main():
     params = _params()
     action = params.get('action')
-    if action == 'install':
+    if action == 'ai':
+        ai.install(silent=params.get('silent') == '1')
+    elif action == 'ai-fresh':
+        ai.fresh_install(silent=params.get('silent') == '1')
+    elif action == 'ai-restore':
+        ai.restore()
+    elif action == 'install':
         aether.install(silent=params.get('silent') == '1')
     elif action == 'fresh':
         aether.fresh_install(silent=params.get('silent') == '1')

@@ -20,6 +20,7 @@ import xbmcgui
 import xbmcvfs
 
 import aether
+import ai
 
 
 
@@ -60,6 +61,7 @@ ADDON_PATH = xbmcaddon.Addon(ADDON_ID).getAddonInfo('path')
 TEMP = _resolve_temp()
 USERDATA = xbmcvfs.translatePath('special://profile')
 CONFIG_VERSION_FILE = os.path.join(USERDATA, 'aether-version.json')
+AI_CONFIG_VERSION_FILE = os.path.join(USERDATA, 'ai-version.json')
 
 
 def log(message):
@@ -230,45 +232,72 @@ def check_wizard(dry_run=False, current=None):
     return True
 
 
-def config_version():
+def _read_version(path):
     try:
-        with open(CONFIG_VERSION_FILE, encoding='utf-8') as handle:
+        with open(path, encoding='utf-8') as handle:
             return json.load(handle).get('version', '0')
     except Exception:
         return '0'
 
 
-def check_config(dry_run=False, current=None):
-    """Controleer en installeer zo nodig nieuwe Aether-instellingen."""
+def config_version():
+    return _read_version(CONFIG_VERSION_FILE)
+
+
+def ai_config_version():
+    return _read_version(AI_CONFIG_VERSION_FILE)
+
+
+def _check_config_feed(feed_name, version_file, restore_func, slug, label,
+                       dry_run=False, current=None):
     candidates = []
-    for _base, text in feed_texts('aether.json'):
+    for _base, text in feed_texts(feed_name):
         try:
             candidates.append(json.loads(text))
         except Exception:
             pass
     if not candidates:
-        raise ValueError('geen geldige aether.json gevonden')
+        raise ValueError('geen geldige %s gevonden' % feed_name)
     data = max(candidates, key=lambda item: version_tuple(item.get('version', '0')))
     remote = str(data['version'])
-    current = current or config_version()
+    current = current or _read_version(version_file)
     if not newer(remote, current):
-        log('build-instellingen zijn actueel (%s)' % current)
+        log('%s-instellingen zijn actueel (%s)' % (label, current))
         return False
 
-    log('build-update gevonden: %s -> %s%s' % (
-        current, remote, ' (dry-run)' if dry_run else ''))
+    log('%s-update gevonden: %s -> %s%s' % (
+        label, current, remote, ' (dry-run)' if dry_run else ''))
     if dry_run:
         return True
 
-    zpath = os.path.join(TEMP, 'aether-config-update.zip')
+    zpath = os.path.join(TEMP, '%s-config-update.zip' % slug)
     if not download_with_fallback(data['url'], zpath):
         return False
 
     # Unpack direct uit temp: op de Xbox is de add-on-map soms niet
     # beschrijfbaar, en dan bestond het doelpad niet (Errno 2).
-    aether.restore(zpath=zpath)
-    _notify('Build-instellingen bijgewerkt naar %s' % remote)
+    restore_func(zpath=zpath)
+    _notify('%s-instellingen bijgewerkt naar %s' % (label, remote))
     return True
+
+
+def check_config(dry_run=False, current=None):
+    """Controleer en installeer zo nodig nieuwe Aether-instellingen."""
+    return _check_config_feed('aether.json', CONFIG_VERSION_FILE,
+                              aether.restore, 'aether', 'Aether',
+                              dry_run=dry_run, current=current)
+
+
+def check_ai_config(dry_run=False, current=None):
+    """Controleer en installeer zo nodig nieuwe AI Holtenbronx-instellingen."""
+    return _check_config_feed('ai.json', AI_CONFIG_VERSION_FILE,
+                              ai.restore, 'ai', 'AI Holtenbronx',
+                              dry_run=dry_run, current=current)
+
+
+def _active_skin():
+    result = aether._rpc('Settings.GetSettingValue', {'setting': 'lookandfeel.skin'})
+    return result.get('result', {}).get('value') or ''
 
 
 def _notify(message):
@@ -278,24 +307,44 @@ def _notify(message):
 
 
 def update_once(dry_run=False):
-    """Eén controlecyclus. Bij dry_run verandert er niets."""
+    """Een controlecyclus. Bij dry_run verandert er niets."""
     updated = False
-    if _bool('auto_install', True) and (not aether._known(aether.SKIN_ID)
-                                        or not aether._on_disk(aether.SKIN_ID)):
-        if dry_run:
-            log('Aether is nog niet geinstalleerd (dry-run)')
-        else:
-            log('Aether wordt automatisch geinstalleerd')
-            aether.install(silent=True)
-            updated = True
-            if aether._known(aether.SKIN_ID):
-                if _bool('auto_restart', True):
-                    _notify('Build geinstalleerd; Kodi herstart om de skin te laden')
-                    xbmc.sleep(3000)
-                    aether.restart_kodi()
-                    return updated
+    ai_installed = (aether._known(ai.SKIN_ID)
+                    and aether._on_disk(ai.SKIN_ID))
+    aether_installed = (aether._known(aether.SKIN_ID)
+                        and aether._on_disk(aether.SKIN_ID))
+
+    if not ai_installed and not aether_installed:
+        if _bool('ai_auto_install', True):
+            if dry_run:
+                log('AI Holtenbronx is nog niet geinstalleerd (dry-run)')
             else:
-                log('automatische installatie is niet volledig gelukt')
+                log('AI Holtenbronx wordt automatisch geinstalleerd')
+                ai.install(silent=True)
+                updated = True
+                if aether._known(ai.SKIN_ID):
+                    if _bool('auto_restart', True):
+                        _notify('AI Holtenbronx geinstalleerd; Kodi herstart om de skin te laden')
+                        xbmc.sleep(3000)
+                        aether.restart_kodi()
+                        return updated
+                else:
+                    log('automatische installatie is niet volledig gelukt')
+        elif _bool('auto_install', True):
+            if dry_run:
+                log('Aether is nog niet geinstalleerd (dry-run)')
+            else:
+                log('Aether wordt automatisch geinstalleerd')
+                aether.install(silent=True)
+                updated = True
+                if aether._known(aether.SKIN_ID):
+                    if _bool('auto_restart', True):
+                        _notify('Build geinstalleerd; Kodi herstart om de skin te laden')
+                        xbmc.sleep(3000)
+                        aether.restart_kodi()
+                        return updated
+                else:
+                    log('automatische installatie is niet volledig gelukt')
 
     if not _bool('auto_update', True):
         return updated
@@ -306,13 +355,17 @@ def update_once(dry_run=False):
     except Exception as exc:
         log('wizard-updatecontrole mislukt: %s' % exc)
 
+    active = _active_skin()
     try:
-        if check_config(dry_run=dry_run):
-            updated = True
+        if active == ai.SKIN_ID:
+            if check_ai_config(dry_run=dry_run):
+                updated = True
+        elif active == aether.SKIN_ID:
+            if check_config(dry_run=dry_run):
+                updated = True
     except Exception as exc:
         log('build-updatecontrole mislukt: %s' % exc)
     return updated
-
 
 def _loop():
     # Wacht tot Kodi volledig is opgestart; voorkomt een vastlopend startscherm.

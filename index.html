@@ -12,17 +12,20 @@
   a { color: #7cc4ff; }
   code { background: #1c2028; padding: 2px 6px; border-radius: 4px; }
   .muted { color: #9aa3b2; }
-  .card { background: #1a1e26; border: 1px solid #2a2e39; border-radius: 10px; padding: 16px 20px; margin: 16px 0; }
+  .card { background: #1a1e26; border: 1px solid #2a2e39; border-radius: 10px; padding: 16px 20px; margin: 16px 16px 16px 0; }
+  .hero { width: 100%; border-radius: 12px; border: 1px solid #2a2e39; margin: 18px 0; display: block; }
   ol li, ul li { margin-bottom: 6px; }
 </style>
 </head>
 <body>
 <h1>Holtenbronx Wizard</h1>
-<p class="muted">Complete Kodi 22-build met Arctic Fuse 3, volledig Nederlands, plus IPTV en EPG via je eigen provider.</p>
+<p class="muted">Kodi 22-builds met één klik: <strong>AI Holtenbronx</strong> (Arctic Zephyr Martian), Aether (Arctic Fuse 3) en NOVA. Volledig Nederlands, met Xstraem, TMDb Helper, widgets, live-tv en EPG via je eigen provider.</p>
+
+<img class="hero" src="docs/ai-holtenbronx.jpg" alt="AI Holtenbronx Kodi 22 build">
 
 <div class="card">
-  <strong>Laatste versie: 1.4.12</strong><br>
-  <span class="muted">Xbox-fixes (Errno 2, MAX_PATH), Diggz add-ons, NOVA-herstel en prestatie-presets.</span>
+  <strong>Laatste versie: 1.5.0 — AI Holtenbronx</strong><br>
+  <span class="muted">Nieuw: eigen donkerblauwe look met cyaan/violet, 12 Nederlandse menu's, eigen widgetrijen, 80+ add-ons, Xstraem als TMDb Helper-speler, Open-Meteo en automatische installatie/updates.</span>
 </div>
 
 <h2>Installeren</h2>
@@ -30,15 +33,26 @@
   <li>Download <a href="kodi/repository.holtenbronx-1.1.2.zip">repository.holtenbronx-1.1.2.zip</a>.</li>
   <li>Kodi → Add-ons → Installeren vanuit zip-bestand → kies de repository-zip.</li>
   <li>Add-ons → Installeren vanuit repository → <strong>Holtenbronx Repository</strong> → Programma-add-ons → <strong>Holtenbronx Wizard</strong>.</li>
-  <li>Open de wizard en kies <strong>Aether-build installeren (Arctic Fuse 3)</strong>.</li>
+  <li>Open de wizard en kies <strong>AI Holtenbronx-build installeren (Arctic Zephyr Martian)</strong>.</li>
 </ol>
 <p>Heb je nog repository 1.0.0, 1.1.0 of 1.1.1? Verwijder die eerst; Kodi 22 weigert het oude schema.</p>
 
+<h2>AI Holtenbronx</h2>
+<p>De nieuwe complete build:</p>
+<ul>
+  <li>menu: <strong>Ontdek · Films · Series · Live TV · Kids · Muziek &amp; Radio · Video · Nieuws &amp; Docs · Weer · Add-ons · Zoeken · Instellingen</strong></li>
+  <li>eigen widgetrijen per menu (TMDb, Xstraem, YouTube, radio, nieuws, kids, weer)</li>
+  <li>Xstraem 3.7.0 meegeleverd en gekoppeld als TMDb Helper-speler</li>
+  <li>live-tv/TV-gids via je eigen Xtream- of M3U-provider, plus Pluto TV</li>
+  <li>weer via Open-Meteo, zoeken via TMDb Helper en Global Search, volgende aflevering via Up Next</li>
+  <li>eigen AI Holtenbronx-logo en achtergrond</li>
+</ul>
+
 <h2>Fresh install</h2>
-<p>In het wizardmenu staat <strong>Fresh install (schone installatie)</strong>. Die maakt eerst een back-up, verwijdert alleen de build en zet hem volledig opnieuw neer. Je IPTV-account, mediabibliotheek, bronnen en Xstraem-instellingen blijven behouden. Kodi herstart daarna automatisch.</p>
+<p>In het wizardmenu staan aparte fresh install-opties voor AI Holtenbronx en Aether. Die maken eerst een back-up, verwijderen alleen de build en zetten hem volledig opnieuw neer. Je IPTV-account, mediabibliotheek, bronnen en Xstraem-instellingen blijven behouden. Kodi herstart daarna automatisch.</p>
 
 <h2>Automatisch bijwerken</h2>
-<p>De wizard controleert elke 6 uur op een nieuwe versie en werkt zichzelf en de build-instellingen bij. Je kunt ook handmatig kiezen voor <strong>Nu controleren op updates</strong>.</p>
+<p>De wizard controleert elke 6 uur op een nieuwe versie en werkt zichzelf en de build-instellingen bij. Je kunt ook handmatig kiezen voor <strong>Nu controleren op updates</strong>. Ontbreekt de build nog, dan installeert de wizard automatisch AI Holtenbronx.</p>
 
 <h2>Updates zonder menu</h2>
 <p>De updatebron voor Kodi is:</p>
@@ -48,9 +62,10 @@
 <h2>Downloads</h2>
 <ul>
   <li><a href="kodi/repository.holtenbronx-1.1.2.zip">repository.holtenbronx-1.1.2.zip</a></li>
-  <li><a href="kodi/plugin.program.novawizard/plugin.program.novawizard-1.4.12.zip">plugin.program.novawizard-1.4.12.zip</a></li>
-  <li><a href="build/nova-build.zip">nova-build.zip</a></li>
+  <li><a href="kodi/plugin.program.novawizard/plugin.program.novawizard-1.5.0.zip">plugin.program.novawizard-1.5.0.zip</a></li>
+  <li><a href="build/ai-config.zip">ai-config.zip</a></li>
   <li><a href="build/aether-config.zip">aether-config.zip</a></li>
+  <li><a href="build/nova-build.zip">nova-build.zip</a></li>
 </ul>
 <p>Controleer je download met <a href="SHA256SUMS.txt">SHA256SUMS.txt</a>.</p>
 

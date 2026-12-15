@@ -1,0 +1,8 @@
+{
+  "name": "Xstraem (eigen IPTV)",
+  "plugin": "plugin.video.xstraem",
+  "priority": 100,
+  "is_resolvable": "true",
+  "play_movie": "plugin://plugin.video.xstraem/?action=tmdb_play&type=movie&tmdb={tmdb}&title={title_url}&year={year}",
+  "play_episode": "plugin://plugin.video.xstraem/?action=tmdb_play&type=episode&tmdb={tmdb}&season={season}&episode={episode}&title={showname_url}&year={year}"
+}
