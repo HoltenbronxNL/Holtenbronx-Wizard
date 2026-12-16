@@ -44,7 +44,16 @@ EXTRA_PACKAGES = [
         'all': 'https://holtenbronxnl.github.io/xstraem/kodi/'
                'repository.xstraem/repository.xstraem-1.0.0.zip',
     }),
+    ('plugin.program.aivpn', '1.0.0', {
+        'all': 'https://holtenbronxnl.github.io/Holtenbronx-Wizard/kodi/'
+               'plugin.program.aivpn/plugin.program.aivpn-1.0.0.zip',
+    }),
 ]
+
+# Pakketten die in de wizard-zip zitten en zo offline kunnen worden geinstalleerd.
+LOCAL_PACKAGES = {
+    'plugin.program.aivpn': 'plugin.program.aivpn-1.0.0.zip',
+}
 
 MANIFEST = os.path.join(aether.ADDON_PATH, 'resources', 'lib', 'ai_manifest.json')
 
@@ -131,11 +140,14 @@ def _download_with_fallback(url, dest):
     return False
 
 
-def _install_package(addon_id, url):
+def _install_package(addon_id, url, local_path=None):
     """Download een pakket en plaats het rechtstreeks in de add-ons-map."""
-    zpath = os.path.join(aether.TEMP, '%s.zip' % addon_id)
-    if not _download_with_fallback(url, zpath):
-        return False
+    if local_path and os.path.isfile(local_path):
+        zpath = local_path
+    else:
+        zpath = os.path.join(aether.TEMP, '%s.zip' % addon_id)
+        if not _download_with_fallback(url, zpath):
+            return False
 
     digest = hashlib.md5(addon_id.encode()).hexdigest()[:8]
     stage = os.path.join(aether.TEMP, 'ai_pkg_%s' % digest)
@@ -182,14 +194,143 @@ def _install_addon(addon_id, version, paths, force=False):
                 aether._enable(addon_id)
                 return True
     url = _package_url(paths)
-    if not url:
+    local_name = LOCAL_PACKAGES.get(addon_id)
+    local_path = None
+    if local_name:
+        candidate = os.path.join(aether.ADDON_PATH, 'resources', local_name)
+        if os.path.isfile(candidate):
+            local_path = candidate
+    if not url and not local_path:
         xbmc.log('[Holtenbronx Wizard] geen download voor %s op dit platform; '
                  'overgeslagen' % addon_id, xbmc.LOGWARNING)
         return True
-    if not _install_package(addon_id, url):
+    if not _install_package(addon_id, url, local_path=local_path):
         return False
     aether._enable(addon_id)
     return True
+
+
+def _patch_addons():
+    """Kleine compatibiliteitspatches voor add-ons die op Python 3.14 breken."""
+    patched = 0
+
+    # TVOKids gebruikt HTMLParser().unescape; verwijderd in Python 3.9+.
+    tvokids = os.path.join(aether.ADDONS, 'plugin.video.tvokids',
+                           'resources', 'lib', 'scraper.py')
+    if os.path.isfile(tvokids):
+        try:
+            with open(tvokids, encoding='utf-8') as handle:
+                text = handle.read()
+            if 'html.parser.HTMLParser().unescape' in text:
+                text = text.replace('html.parser.HTMLParser().unescape',
+                                    'html.unescape')
+                with open(tvokids, 'w', encoding='utf-8', newline='\n') as handle:
+                    handle.write(text)
+                patched += 1
+        except Exception as exc:
+            xbmc.log('[Holtenbronx Wizard] tvokids patch fout: %s' % exc,
+                     xbmc.LOGWARNING)
+
+    # Mixcloud gebruikt xbmc.translatePath; verwijderd in Kodi 22.
+    mixcloud = os.path.join(aether.ADDONS, 'plugin.audio.mixcloud', 'lib')
+    if os.path.isdir(mixcloud):
+        for name in os.listdir(mixcloud):
+            if not name.endswith('.py'):
+                continue
+            path = os.path.join(mixcloud, name)
+            try:
+                with open(path, encoding='utf-8') as handle:
+                    text = handle.read()
+                if 'xbmc.translatePath' not in text:
+                    continue
+                if 'import xbmcvfs' not in text:
+                    text = 'import xbmcvfs\n' + text
+                text = text.replace('xbmc.translatePath', 'xbmcvfs.translatePath')
+                with open(path, 'w', encoding='utf-8', newline='\n') as handle:
+                    handle.write(text)
+                patched += 1
+            except Exception as exc:
+                xbmc.log('[Holtenbronx Wizard] mixcloud patch fout: %s' % exc,
+                         xbmc.LOGWARNING)
+    # Xstraem: toon fouten als melding i.p.v. een modal popup (vooral bij widgets).
+    xstraem = os.path.join(aether.ADDONS, 'plugin.video.xstraem', 'default.py')
+    if os.path.isfile(xstraem):
+        try:
+            with open(xstraem, encoding='utf-8') as handle:
+                text = handle.read().replace('\r\n', '\n')
+            old = ("        if 'timed out' in txt or '10060' in txt or "
+                   "'URLError' in type(e).__name__ or 'urlopen' in txt:\n"
+                   "            xbmcgui.Dialog().ok('Xstraem', 'Je provider reageert niet.\\n\\n"
+                   "Meestal is dit een tijdelijke blokkade of storing '\n"
+                   "                                'bij de provider. Probeer het later opnieuw, "
+                   "of zet een VPN aan.')\n"
+                   "        else:\n"
+                   "            xbmcgui.Dialog().ok('Xstraem', 'Er ging iets mis:\\n%s\\n\\n"
+                   "Probeer Extra\\'s > \"Cache vernieuwen\".' % e)")
+            new = ("        if 'timed out' in txt or '10060' in txt or "
+                   "'URLError' in type(e).__name__ or 'urlopen' in txt:\n"
+                   "            notify('Provider reageert niet (tijdelijk). "
+                   "Zet eventueel een VPN aan.', 5000)\n"
+                   "        else:\n"
+                   "            notify('Fout: %s' % e, 5000)\n"
+                   "        try:\n"
+                   "            if HANDLE >= 0:\n"
+                   "                xbmcplugin.endOfDirectory(HANDLE, succeeded=True)\n"
+                   "        except Exception:\n"
+                   "            pass")
+            if old in text:
+                text = text.replace(old, new)
+                with open(xstraem, 'w', encoding='utf-8', newline='\n') as handle:
+                    handle.write(text)
+                patched += 1
+        except Exception as exc:
+            xbmc.log('[Holtenbronx Wizard] xstraem patch fout: %s' % exc,
+                     xbmc.LOGWARNING)
+
+    # PBS Kids / TVOKids: ongeldige escape in regex (SyntaxWarning op Python 3.14).
+    for addon_id in ('plugin.video.pbskids', 'plugin.video.tvokids'):
+        default_py = os.path.join(aether.ADDONS, addon_id, 'default.py')
+        if os.path.isfile(default_py):
+            try:
+                with open(default_py, encoding='utf-8') as handle:
+                    text = handle.read()
+                if 'plugin\\://' in text:
+                    text = text.replace('plugin\\://', 'plugin://')
+                    with open(default_py, 'w', encoding='utf-8', newline='\n') as handle:
+                        handle.write(text)
+                    patched += 1
+            except Exception as exc:
+                xbmc.log('[Holtenbronx Wizard] %s patch fout: %s' % (addon_id, exc),
+                         xbmc.LOGWARNING)
+
+    # LookMovieTomb: ongeldige escape-sequenties in regex (SyntaxWarning).
+    lookmovie = os.path.join(aether.ADDONS, 'plugin.video.lookmovietomb',
+                             'serverHTTP.py')
+    if os.path.isfile(lookmovie):
+        try:
+            with open(lookmovie, encoding='utf-8') as handle:
+                text = handle.read().replace('\r\n', '\n')
+            old1 = "'Range\\:\\s+bytes\\=(\\d+)\\-'"
+            old2 = "'Range\\:\\s+bytes\\=\\d+\\-(\\d+)'"
+            changed = False
+            if old1 in text:
+                text = text.replace(old1, "r'Range:\\s+bytes=(\\d+)-'")
+                changed = True
+            if old2 in text:
+                text = text.replace(old2, "r'Range:\\s+bytes=\\d+-(\\d+)'")
+                changed = True
+            if changed:
+                with open(lookmovie, 'w', encoding='utf-8', newline='\n') as handle:
+                    handle.write(text)
+                patched += 1
+        except Exception as exc:
+            xbmc.log('[Holtenbronx Wizard] lookmovietomb patch fout: %s' % exc,
+                     xbmc.LOGWARNING)
+
+    if patched:
+        xbmc.log('[Holtenbronx Wizard] %d add-on patch(es) toegepast' % patched,
+                 xbmc.LOGINFO)
+    return patched
 
 
 def _apply_config(zpath=None):
@@ -268,6 +409,9 @@ def install(silent=False, force=False):
                 aether.QUIET = False
                 return
 
+        progress.update(68, 'Compatibiliteitspatches toepassen...')
+        _patch_addons()
+
         progress.update(72, 'Build-instellingen toepassen...')
         if not _apply_config():
             progress.close()
@@ -344,6 +488,7 @@ def _backup_build():
         os.path.join(aether.USERDATA, 'addon_data', SKIN_ID),
         os.path.join(aether.USERDATA, 'addon_data', 'script.skinshortcuts'),
         os.path.join(aether.USERDATA, 'addon_data', 'plugin.video.xstraem'),
+        os.path.join(aether.USERDATA, 'addon_data', 'plugin.program.aivpn'),
     )
     with zipfile.ZipFile(zpath, 'w', zipfile.ZIP_DEFLATED) as zf:
         for root in roots:

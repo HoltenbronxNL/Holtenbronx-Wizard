@@ -52,10 +52,23 @@
           "visible": "System.HasAddon(pvr.plutotv) | Pvr.HasTVChannels"
         },
         {
+          "name": "vpn",
+          "label": "VPN",
+          "icon": "special://skin/extras/icons/healthshield.png",
+          "position": 4,
+          "actions": [
+            {
+              "action": "ActivateWindow(Programs,plugin://plugin.program.aivpn/,return)"
+            }
+          ],
+          "visible": "",
+          "is_new": true
+        },
+        {
           "name": "kids",
           "label": "Kids",
           "icon": "special://skin/extras/icons/castle.png",
-          "position": 4,
+          "position": 5,
           "actions": [
             {
               "action": "ActivateWindow(Videos,plugin://plugin.video.pbskids/,return)"
@@ -68,7 +81,7 @@
           "name": "music",
           "label": "Muziek & Radio",
           "icon": "special://skin/extras/icons/songs.png",
-          "position": 5,
+          "position": 6,
           "actions": [
             {
               "action": "ActivateWindow(Music,plugin://plugin.audio.radiobrowser/,return)"
@@ -80,7 +93,7 @@
           "name": "videos",
           "label": "Video",
           "icon": "special://skin/extras/icons/videoplay.png",
-          "position": 6,
+          "position": 7,
           "actions": [
             {
               "action": "ActivateWindow(Videos,Addons,return)"
@@ -92,7 +105,7 @@
           "name": "nieuws",
           "label": "Nieuws & Docs",
           "icon": "special://skin/extras/icons/compass.png",
-          "position": 7,
+          "position": 8,
           "actions": [
             {
               "action": "ActivateWindow(Videos,plugin://plugin.video.ardaktuell/,return)"
@@ -105,7 +118,7 @@
           "name": "weather",
           "label": "Weer",
           "icon": "special://skin/extras/icons/sun.png",
-          "position": 8,
+          "position": 9,
           "actions": [
             {
               "action": "ActivateWindow(Weather)"
@@ -118,7 +131,7 @@
           "name": "addons",
           "label": "Add-ons",
           "icon": "special://skin/extras/icons/addons.png",
-          "position": 9,
+          "position": 10,
           "actions": [
             {
               "action": "ActivateWindow(AddonBrowser)"
@@ -132,7 +145,7 @@
           "name": "search",
           "label": "Zoeken",
           "icon": "special://skin/extras/icons/search.png",
-          "position": 10,
+          "position": 11,
           "actions": [
             {
               "action": "ActivateWindow(Videos,plugin://plugin.video.themoviedb.helper/?info=search&tmdb_type=both,return)"
@@ -145,7 +158,7 @@
           "name": "settings",
           "label": "Instellingen",
           "icon": "special://skin/extras/icons/settings.png",
-          "position": 11,
+          "position": 12,
           "actions": [
             {
               "action": "ActivateWindow(Settings)"
@@ -210,6 +223,23 @@
             "widgetAspect": "Landscape",
             "widgetTarget": "videos",
             "widgetType": "videos",
+            "widgetLimit": "10"
+          }
+        },
+        {
+          "name": "w-xstraem-history-discover",
+          "label": "Verder kijken (Xstraem)",
+          "is_new": true,
+          "actions": [
+            {
+              "action": "ActivateWindow(Videos,plugin://plugin.video.xstraem/?action=history,return)"
+            }
+          ],
+          "properties": {
+            "widgetPath": "plugin://plugin.video.xstraem/?action=history",
+            "widgetAspect": "Landscape",
+            "widgetTarget": "videos",
+            "widgetType": "episodes",
             "widgetLimit": "10"
           }
         }
@@ -279,6 +309,23 @@
           ],
           "properties": {
             "widgetPath": "plugin://plugin.video.themoviedb.helper/?info=top_rated&tmdb_type=movie&reload=$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload)]&widget=true",
+            "widgetAspect": "Poster",
+            "widgetTarget": "videos",
+            "widgetType": "movies",
+            "widgetLimit": "20"
+          }
+        },
+        {
+          "name": "w-xstraem-recent-movies",
+          "label": "Nieuw bij je provider",
+          "is_new": true,
+          "actions": [
+            {
+              "action": "ActivateWindow(Videos,plugin://plugin.video.xstraem/?action=recent_movies,return)"
+            }
+          ],
+          "properties": {
+            "widgetPath": "plugin://plugin.video.xstraem/?action=recent_movies",
             "widgetAspect": "Poster",
             "widgetTarget": "videos",
             "widgetType": "movies",
@@ -356,6 +403,23 @@
             "widgetType": "tvshows",
             "widgetLimit": "20"
           }
+        },
+        {
+          "name": "w-xstraem-history-series",
+          "label": "Verder kijken",
+          "is_new": true,
+          "actions": [
+            {
+              "action": "ActivateWindow(Videos,plugin://plugin.video.xstraem/?action=history,return)"
+            }
+          ],
+          "properties": {
+            "widgetPath": "plugin://plugin.video.xstraem/?action=history",
+            "widgetAspect": "Landscape",
+            "widgetTarget": "videos",
+            "widgetType": "episodes",
+            "widgetLimit": "10"
+          }
         }
       ]
     },
@@ -392,6 +456,23 @@
             "widgetAspect": "Square",
             "widgetTarget": "tvguide",
             "widgetType": "pvr"
+          }
+        },
+        {
+          "name": "w-xstraem-sport",
+          "label": "Live sport nu",
+          "is_new": true,
+          "actions": [
+            {
+              "action": "ActivateWindow(Videos,plugin://plugin.video.xstraem/?action=sport_now,return)"
+            }
+          ],
+          "properties": {
+            "widgetPath": "plugin://plugin.video.xstraem/?action=sport_now",
+            "widgetAspect": "Landscape",
+            "widgetTarget": "videos",
+            "widgetType": "videos",
+            "widgetLimit": "10"
           }
         }
       ]
@@ -964,6 +1045,23 @@
             "widgetPath": "favourites://",
             "widgetAspect": "Square"
           }
+        },
+        {
+          "name": "w-xstraem-favorites-search",
+          "label": "Xstraem favorieten",
+          "is_new": true,
+          "actions": [
+            {
+              "action": "ActivateWindow(Videos,plugin://plugin.video.xstraem/?action=favorites,return)"
+            }
+          ],
+          "properties": {
+            "widgetPath": "plugin://plugin.video.xstraem/?action=favorites",
+            "widgetAspect": "Square",
+            "widgetTarget": "videos",
+            "widgetType": "videos",
+            "widgetLimit": "10"
+          }
         }
       ]
     },
@@ -995,6 +1093,27 @@
           "properties": {
             "widgetPath": "Settings",
             "widgetAspect": "Square"
+          }
+        }
+      ]
+    },
+    "vpn.widgets": {
+      "items": [
+        {
+          "name": "w-aivpn",
+          "label": "AI VPN",
+          "icon": "special://skin/extras/icons/healthshield.png",
+          "actions": [
+            {
+              "action": "ActivateWindow(Programs,plugin://plugin.program.aivpn/,return)"
+            }
+          ],
+          "properties": {
+            "widgetPath": "plugin://plugin.program.aivpn/",
+            "widgetAspect": "Poster",
+            "widgetTarget": "programs",
+            "widgetType": "programs",
+            "widgetLimit": "10"
           }
         }
       ]

@@ -23,6 +23,7 @@ build; die stel je zelf in (bijvoorbeeld met Xstraem).
 - menu: **Ontdek · Films · Series · Live TV · Kids · Muziek & Radio · Video · Nieuws & Docs · Weer · Add-ons · Zoeken · Instellingen**
 - per menu eigen widgetrijen: TMDb Trending, Populair, Nu in de bioscoop, Vandaag op TV, YouTube, radio, nieuws en documentaires
 - **Xstraem** standaard meegeïnstalleerd en gekoppeld als TMDb Helper-speler
+- **AI VPN** in het hoofdmenu: gratis, open-source VPN via OpenVPN + VPN Gate (geen account; één klik verbinden of land/server kiezen; werkt op Windows met de officiële OpenVPN-client, die de add-on desnoods zelf installeert)
 - live-tv en TV-gids via je eigen Xtream/M3U-provider (IPTV Simple + Pluto TV)
 - Nederlands menu, Nederlandse widgettitels, TMDb Helper in het Nederlands
 - weer via Open-Meteo, zoeken via TMDb Helper en Global Search, volgende aflevering via Up Next
@@ -78,7 +79,7 @@ Liever direct: installeer `plugin.program.novawizard-1.5.0.zip`.
 Open de wizard en kies **AI Holtenbronx-build installeren (Arctic Zephyr Martian)**,
 **Aether-build installeren (Arctic Fuse 3)** of **NOVA-build installeren**. De wizard:
 
-1. downloadt en plaatst alle benodigde add-ons rechtstreeks (AI: 80 pakketten uit de Kodi-mirror, plus Xstraem uit de eigen repository; Aether: jurialmunkey-repository; NOVA: de NOVA-bestanden),
+1. downloadt en plaatst alle benodigde add-ons rechtstreeks (AI: 80 pakketten uit de Kodi-mirror, plus Xstraem en AI VPN uit de eigen repository; Aether: jurialmunkey-repository; NOVA: de NOVA-bestanden),
 2. installeert de skin met de benodigde add-ons,
 3. past de Nederlandse menu-indeling, widgets en skininstellingen toe,
 4. zet de skin actief en herlaadt Kodi.
@@ -112,7 +113,7 @@ volledig opnieuw neer:
 
 - **AI Holtenbronx**: skin Arctic Zephyr (martian) met 80 add-ons uit de
   Kodi-mirror, Xstraem 3.7.0, repository.xstraem, TMDb Helper (Nederlands) met
-  Xstraem als speler, Skin Shortcuts-menu's en widgets, Skin Variables,
+  Xstraem als speler, AI VPN (OpenVPN + VPN Gate), Skin Shortcuts-menu's en widgets, Skin Variables,
   Global Search, Up Next, Open-Meteo, IPTV Simple, Pluto TV, Inputstream
   Adaptive/FFmpegDirect/RTMP en alle video-, audio- en nieuwsadd-ons uit het
   menu. Config: `build/ai-config.zip`, manifest: `resources/lib/ai_manifest.json`
@@ -180,7 +181,7 @@ GPL-3.0. Zie `LICENSE`.
 
 ## Wijzigingen
 
-- **1.5.0** – nieuwe **AI Holtenbronx-build**: Arctic Zephyr (martian), 80 add-ons, Xstraem als TMDb Helper-speler, eigen menu's en widgets (Ontdek, Films, Series, Live TV, Kids, Muziek & Radio, Video, Nieuws & Docs, Weer, Add-ons, Zoeken, Instellingen), Open-Meteo, AI Holtenbronx-logo/achtergrond en automatische installatie/updates voor de AI-build
+- **1.5.0** – nieuwe **AI Holtenbronx-build**: Arctic Zephyr (martian), 80 add-ons, Xstraem als TMDb Helper-speler, eigen menu's en widgets (Ontdek, Films, Series, Live TV, VPN, Kids, Muziek & Radio, Video, Nieuws & Docs, Weer, Add-ons, Zoeken, Instellingen), ingebouwde gratis open-source **AI VPN** (OpenVPN + VPN Gate), Open-Meteo, AI Holtenbronx-logo/achtergrond en automatische installatie/updates voor de AI-build
 - **1.4.5** - herstart na een automatische build-installatie gebeurt nu betrouwbaar: Kodi sluit af en wordt door een kleine helper opnieuw gestart, zodat de skin direct goed laadt
 - **1.4.4** – Fresh install-knop in de wizard: back-up, build schoon opnieuw plaatsen en Kodi automatisch herstarten; IPTV-account en mediabronnen blijven behouden
 - **1.4.3** – automatische updates pakken altijd de nieuwste feed, ook als GitHub Pages verouderd is

@@ -159,6 +159,34 @@ def test_fixes():
         return False
     print('  OK: service.py aanwezig')
 
+    # Check 9: AI VPN add-on ingebakken in de wizard en in de build-config
+    bundled = 'plugin.program.novawizard/resources/plugin.program.aivpn-1.0.0.zip'
+    if bundled not in z.namelist():
+        print('  FOUT: plugin.program.aivpn-1.0.0.zip ontbreekt in de wizard-zip')
+        return False
+    with zipfile.ZipFile(io.BytesIO(z.read(bundled))) as vz:
+        vnames = set(vz.namelist())
+        for required in ('plugin.program.aivpn/addon.xml',
+                         'plugin.program.aivpn/default.py',
+                         'plugin.program.aivpn/icon.png'):
+            if required not in vnames:
+                print('  FOUT: %s ontbreekt in AI VPN-zip' % required)
+                return False
+    if 'plugin.program.aivpn' not in ai or 'def _patch_addons' not in ai:
+        print('  FOUT: AI VPN of add-on patches ontbreken in ai.py')
+        return False
+    with zipfile.ZipFile(io.BytesIO(z.read('plugin.program.novawizard/resources/ai-config.zip'))) as cz2:
+        data = json.loads(cz2.read('addon_data/script.skinshortcuts/skin.arctic.zephyr.martian.userdata.json').decode())
+    mainmenu = data.get('menus', {}).get('mainmenu', {}).get('items', [])
+    if not any(item.get('name') == 'vpn' for item in mainmenu):
+        print('  FOUT: VPN ontbreekt in het hoofdmenu')
+        return False
+    if not any(item.get('label') == 'Verder kijken (Xstraem)'
+               for item in data.get('menus', {}).get('discover.widgets', {}).get('items', [])):
+        print('  FOUT: Xstraem widget ontbreekt in de build-config')
+        return False
+    print('  OK: AI VPN en Xstraem-widgets aanwezig')
+
     return True
 
 
