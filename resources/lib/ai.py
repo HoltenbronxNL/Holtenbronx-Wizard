@@ -49,6 +49,11 @@ EXTRA_PACKAGES = [
 MANIFEST = os.path.join(aether.ADDON_PATH, 'resources', 'lib', 'ai_manifest.json')
 
 
+def _known(addon_id=SKIN_ID):
+    """True als de add-on bij Kodi bekend is (database)."""
+    return aether._known(addon_id)
+
+
 def _load_manifest():
     packages = []
     try:

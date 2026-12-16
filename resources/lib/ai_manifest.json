@@ -229,24 +229,10 @@
       }
     },
     {
-      "id": "plugin.video.cbc",
-      "version": "4.0.23+matrix.1",
-      "paths": {
-        "all": "plugin.video.cbc/plugin.video.cbc-4.0.23+matrix.1.zip"
-      }
-    },
-    {
       "id": "script.module.t1mlib",
       "version": "4.0.9",
       "paths": {
         "all": "script.module.t1mlib/script.module.t1mlib-4.0.9.zip"
-      }
-    },
-    {
-      "id": "plugin.video.cbcnews",
-      "version": "4.0.0",
-      "paths": {
-        "all": "plugin.video.cbcnews/plugin.video.cbcnews-4.0.0.zip"
       }
     },
     {
@@ -379,13 +365,6 @@
         "windows-arm64": "pvr.iptvsimple+windows-arm64/pvr.iptvsimple-22.7.1.zip",
         "windows-i686": "pvr.iptvsimple+windows-i686/pvr.iptvsimple-22.7.1.zip",
         "windows-x86_64": "pvr.iptvsimple+windows-x86_64/pvr.iptvsimple-22.7.1.zip"
-      }
-    },
-    {
-      "id": "service.iptv.manager",
-      "version": "0.2.5+matrix.1",
-      "paths": {
-        "all": "service.iptv.manager/service.iptv.manager-0.2.5+matrix.1.zip"
       }
     },
     {

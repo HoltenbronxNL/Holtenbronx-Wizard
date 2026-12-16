@@ -126,7 +126,7 @@ def build_wizard_zip():
     s = _stage()
     wiz = os.path.join(s, 'plugin.program.novawizard')
     os.makedirs(wiz)
-    for n in ('addon.xml', 'default.py', 'LICENSE', 'README.md'):
+    for n in ('addon.xml', 'default.py', 'service.py', 'LICENSE', 'README.md'):
         shutil.copy2(os.path.join(REPO, n), os.path.join(wiz, n))
     shutil.copytree(res, os.path.join(wiz, 'resources'),
                     ignore=shutil.ignore_patterns('__pycache__', '*.pyc', 'nova-build.zip'))

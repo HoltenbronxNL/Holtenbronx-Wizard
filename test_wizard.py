@@ -119,7 +119,7 @@ def test_fixes():
 
     # Check 6: AI-buildmodule en manifest
     ai = z.read('plugin.program.novawizard/resources/lib/ai.py').decode()
-    for needle in ('SKIN_ID', 'ai-config.zip', 'def fresh_install', 'plugin.video.xstraem'):
+    for needle in ('SKIN_ID', 'ai-config.zip', 'def fresh_install', 'def _known', 'plugin.video.xstraem'):
         if needle not in ai:
             print('  FOUT: %s ontbreekt in ai.py' % needle)
             return False
@@ -152,6 +152,12 @@ def test_fixes():
             print('  FOUT: AI widgets ontbreken in skinshortcuts-config')
             return False
     print('  OK: ai-config.zip compleet')
+
+    # Check 8: service.py aanwezig (nodig voor auto-install/updates)
+    if 'plugin.program.novawizard/service.py' not in z.namelist():
+        print('  FOUT: service.py ontbreekt in de wizard-zip')
+        return False
+    print('  OK: service.py aanwezig')
 
     return True
 
