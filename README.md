@@ -50,6 +50,7 @@ build; die stel je zelf in (bijvoorbeeld met Xstraem).
 |---|---|---|
 | Repository 1.1.2 | verplicht voor installatie en updates | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.5.0/repository.holtenbronx-1.1.2.zip) |
 | Wizard 1.5.0 | de wizard zelf | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.5.0/plugin.program.novawizard-1.5.0.zip) |
+| AI VPN 1.0.0 | gratis open-source VPN (OpenVPN + VPN Gate), zit ook in de wizard | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.5.0/plugin.program.aivpn-1.0.0.zip) |
 | AI-config | AI Holtenbronx-instellingen, menu's en widgets (los) | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.5.0/ai-config.zip) |
 | NOVA-build | volledige NOVA-build (16 MB) | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.5.0/nova-build.zip) |
 | Aether-config | Nederlandse instellingen (los) | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.5.0/aether-config.zip) |
