@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Test-script voor de Holtenbronx Wizard v1.6.0.
+"""Test-script voor de Holtenbronx Wizard v1.6.1.
 
 Run dit VOOR installatie op je PC om te verifiëren dat de zip intact is.
 Dit script controleert:
 1. Zip-integriteit (geen corrupte bestanden)
-2. Versie-correctheid (moet 1.6.0 zijn)
+2. Versie-correctheid (moet 1.6.1 zijn)
 3. Syntax-check van alle Python-modules
 4. Aanwezigheid van kritieke fixes (temp-fallback, long-path, hash-staging, AI-build)
 
@@ -20,8 +20,8 @@ import re
 import sys
 import zipfile
 
-ZIP_PATH = 'plugin.program.novawizard-1.6.0.zip'
-EXPECTED_VERSION = '1.6.0'
+ZIP_PATH = 'plugin.program.novawizard-1.6.1.zip'
+EXPECTED_VERSION = '1.6.1'
 
 
 def test_zip_integrity():
@@ -90,6 +90,12 @@ def test_fixes():
         print('  FOUT: _resolve_temp ontbreekt in aether.py')
         return False
     print('  OK: temp-fallback aanwezig')
+
+    # Check 1b: herstart zonder subprocess (Kodi mist soms _winapi.CreateProcess)
+    if 'import subprocess' in aether or 'subprocess.Popen(' in aether:
+        print('  FOUT: subprocess nog aanwezig in aether.py')
+        return False
+    print('  OK: herstart zonder subprocess aanwezig')
 
     # Check 2: long-path extract
     if '_extract_zip' not in aether:
@@ -228,7 +234,7 @@ def test_fixes():
 
 def main():
     print('=' * 60)
-    print('Holtenbronx Wizard v1.6.0 - Installatie-test')
+    print('Holtenbronx Wizard v1.6.1 - Installatie-test')
     print('=' * 60)
 
     tests = [test_zip_integrity, test_version, test_syntax, test_fixes]

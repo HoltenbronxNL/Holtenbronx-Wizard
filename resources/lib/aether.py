@@ -173,7 +173,22 @@ def _restart_helper(executable):
     except UnicodeError:
         with open(cmd, 'w', encoding='utf-8', newline='\r\n') as handle:
             handle.write('\r\n'.join(cmd_lines) + '\r\n')
-    return cmd
+
+    # Start de cmd verborgen via WScript.Shell; os.startfile gebruikt
+    # ShellExecute en heeft geen _winapi.CreateProcess nodig.
+    vbs = os.path.join(TEMP, 'holtenbronx-restart.vbs')
+    vbs_lines = [
+        'Set sh = CreateObject("WScript.Shell")',
+        'sh.Run """%s""", 0, False' % cmd.replace('"', '""'),
+    ]
+    try:
+        encoding = 'mbcs'
+        with open(vbs, 'w', encoding=encoding, newline='\r\n') as handle:
+            handle.write('\r\n'.join(vbs_lines) + '\r\n')
+    except UnicodeError:
+        with open(vbs, 'w', encoding='utf-8', newline='\r\n') as handle:
+            handle.write('\r\n'.join(vbs_lines) + '\r\n')
+    return vbs
 
 
 def restart_kodi():
@@ -182,28 +197,33 @@ def restart_kodi():
     Kodi's eigen RestartApp sluit het programma soms af zonder het opnieuw te
     starten. Op Windows neemt daarom eerst een losse helper over: die wacht tot
     Kodi echt afgesloten is, zet de skinkeuze goed en start Kodi opnieuw.
-    Lukt dat niet, dan volgt een terugval op RestartApp.
+    Lukt dat niet, dan volgt een terugval op RestartApp. Deze functie gooit
+    nooit een fout door: een mislukte herstart mag de installatie niet breken.
     """
-    executable = _kodi_executable()
-    if executable:
-        try:
-            import subprocess
-
-            flags = 0
-            if hasattr(subprocess, 'DETACHED_PROCESS'):
-                flags = (subprocess.DETACHED_PROCESS |
-                         subprocess.CREATE_NEW_PROCESS_GROUP)
-            helper = _restart_helper(executable)
-            subprocess.Popen('"%s"' % helper, shell=True,
-                             creationflags=flags)
-            xbmc.sleep(500)
-            xbmc.executebuiltin('Quit')
-            return True
-        except Exception as exc:
-            xbmc.log('[Holtenbronx Wizard] herstart mislukt: %s' % exc,
-                     xbmc.LOGWARNING)
-    xbmc.executebuiltin('RestartApp')
-    return False
+    try:
+        executable = _kodi_executable()
+        if executable:
+            try:
+                helper = _restart_helper(executable)
+                # Geen subprocess: Kodi's Windows-Python mist soms
+                # _winapi.CreateProcess, waardoor subprocess.Popen faalt.
+                startfile = getattr(os, 'startfile', None)
+                if startfile:
+                    startfile(helper)
+                else:
+                    xbmc.executebuiltin('System.Exec("%s")' % helper)
+                xbmc.sleep(500)
+                xbmc.executebuiltin('Quit')
+                return True
+            except Exception as exc:
+                xbmc.log('[Holtenbronx Wizard] herstart-helper mislukt: %s' % exc,
+                         xbmc.LOGWARNING)
+        xbmc.executebuiltin('RestartApp')
+        return False
+    except Exception as exc:
+        xbmc.log('[Holtenbronx Wizard] herstart mislukt: %s' % exc,
+                 xbmc.LOGWARNING)
+        return False
 
 
 def _rpc(method, params=None):
