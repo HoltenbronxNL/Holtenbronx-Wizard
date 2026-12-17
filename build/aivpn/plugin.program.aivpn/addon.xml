@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="plugin.program.aivpn" name="AI VPN" version="1.0.0" provider-name="HoltenbronxNL">
+<addon id="plugin.program.aivpn" name="AI VPN" version="1.0.1" provider-name="HoltenbronxNL">
   <requires>
     <import addon="xbmc.python" version="3.0.0"/>
   </requires>
@@ -8,7 +8,7 @@
   </extension>
   <extension point="xbmc.addon.metadata">
     <summary lang="nl_NL">Gratis VPN met OpenVPN en VPN Gate</summary>
-    <description lang="nl_NL">Verbindt Kodi met een gratis publieke VPN-server via OpenVPN (VPN Gate). Open source, geen account nodig. Werkt op Windows met de officiële OpenVPN-client (interactive service).</description>
+    <description lang="nl_NL">Verbindt Kodi met een gratis publieke VPN-server via OpenVPN (VPN Gate). Open source, geen account nodig. Werkt op Windows met de officiële OpenVPN-client (interactive service); op Xbox toont hij status en IP.</description>
     <summary lang="en_GB">Free VPN with OpenVPN and VPN Gate</summary>
     <description lang="en_GB">Connects Kodi to a free public VPN server using OpenVPN (VPN Gate). Open source, no account needed. Works on Windows with the official OpenVPN client (interactive service).</description>
     <platform>all</platform>

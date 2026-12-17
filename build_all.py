@@ -95,13 +95,13 @@ def build_aivpn_zip():
     """Bouw de AI VPN add-on zip en zet hem klaar voor de wizard."""
     src = os.path.join(REPO, 'build', 'aivpn')
     out = os.path.join(REPO, 'kodi', 'plugin.program.aivpn',
-                       'plugin.program.aivpn-1.0.0.zip')
+                       'plugin.program.aivpn-1.0.1.zip')
     os.makedirs(os.path.dirname(out), exist_ok=True)
     if os.path.isfile(out):
         os.remove(out)
     _zip_tree(src, out)
     shutil.copy2(out, os.path.join(REPO, 'resources',
-                                   'plugin.program.aivpn-1.0.0.zip'))
+                                   'plugin.program.aivpn-1.0.1.zip'))
     return out
 
 
@@ -172,9 +172,9 @@ def build_repo_dir():
          os.path.join(REPO, 'addon.xml')),
         ('plugin.video.xstraem', '3.7.0', XSTRAEM_ZIP,
          os.path.join(XSTRAEM_ADDON_SRC, 'addon.xml')),
-        ('plugin.program.aivpn', '1.0.0',
+        ('plugin.program.aivpn', '1.0.1',
          os.path.join(REPO, 'kodi', 'plugin.program.aivpn',
-                      'plugin.program.aivpn-1.0.0.zip'),
+                      'plugin.program.aivpn-1.0.1.zip'),
          os.path.join(REPO, 'build', 'aivpn', 'plugin.program.aivpn',
                       'addon.xml')),
     ]

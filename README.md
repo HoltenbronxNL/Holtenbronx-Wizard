@@ -6,7 +6,7 @@ uit. De wizard kiest automatisch de juiste versie. Er zitten **geen** zenders,
 streams of accountgegevens in de build; die stel je zelf in (bijvoorbeeld met
 Xstraem).
 
-**Laatste release: [v1.6.1](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/tag/v1.6.1)**
+**Laatste release: [v1.6.2](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/tag/v1.6.2)**
 ([downloads](#downloaden) · [controlegetallen](SHA256SUMS.txt))
 
 ![AI Holtenbronx: nieuwe Kodi 22-build](docs/ai-holtenbronx.jpg)
@@ -53,12 +53,12 @@ Xstraem).
 
 | Bestand | Wat het is | Download |
 |---|---|---|
-| Repository 1.1.2 | verplicht voor installatie en updates | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.6.1/repository.holtenbronx-1.1.2.zip) |
-| Wizard 1.6.1 | de wizard zelf (Kodi 22 + 21.2) | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.6.1/plugin.program.novawizard-1.6.1.zip) |
-| AI VPN 1.0.0 | gratis open-source VPN (OpenVPN + VPN Gate), zit ook in de wizard | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.6.1/plugin.program.aivpn-1.0.0.zip) |
-| AI-config | AI Holtenbronx-instellingen, menu's en widgets (Kodi 22 + 21.2) | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.6.1/ai-config.zip) |
-| NOVA-build | volledige NOVA-build (16 MB) | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.6.1/nova-build.zip) |
-| Aether-config | Nederlandse instellingen (los) | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.6.1/aether-config.zip) |
+| Repository 1.1.2 | verplicht voor installatie en updates | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.6.2/repository.holtenbronx-1.1.2.zip) |
+| Wizard 1.6.2 | de wizard zelf (Kodi 22 + 21.2) | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.6.2/plugin.program.novawizard-1.6.2.zip) |
+| AI VPN 1.0.1 | gratis open-source VPN (OpenVPN + VPN Gate), zit ook in de wizard | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.6.2/plugin.program.aivpn-1.0.1.zip) |
+| AI-config | AI Holtenbronx-instellingen, menu's en widgets (Kodi 22 + 21.2) | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.6.2/ai-config.zip) |
+| NOVA-build | volledige NOVA-build (16 MB) | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.6.2/nova-build.zip) |
+| Aether-config | Nederlandse instellingen (los) | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.6.2/aether-config.zip) |
 
 **Controle:** vergelijk je download met `SHA256SUMS.txt`.
 In PowerShell: `Get-FileHash bestand.zip -Algorithm SHA256`.
@@ -78,7 +78,7 @@ Installeer `repository.holtenbronx-1.1.2.zip` (Kodi → Add-ons → Installeren 
 Add-ons → Installeren vanuit repository → **Holtenbronx Repository** →
 Programma-add-ons → **Holtenbronx Wizard**.
 
-Liever direct: installeer `plugin.program.novawizard-1.6.1.zip`.
+Liever direct: installeer `plugin.program.novawizard-1.6.2.zip`.
 
 ### 3. Build plaatsen
 
@@ -193,6 +193,7 @@ GPL-3.0. Zie `LICENSE`.
 
 ## Wijzigingen
 
+- **1.6.2** – Xbox/UWP-fixes: binaire add-ons (`inputstream.*`, `pvr.iptvsimple`, `pvr.plutotv`) worden op Xbox overgeslagen en een oude kopie in `special://home/addons` wordt verwijderd (Xbox laadt de ingebouwde versie uit het app-pakket); herstart gebruikt op UWP `RestartApp`; AI VPN (1.0.1) toont op Xbox status/IP en uitleg zonder OpenVPN-installatie; Kodi 21.3 wordt als 21.3 herkend.
 - **1.6.1** – herstart na installatie gebruikt geen `subprocess` meer (Kodi's Windows-Python mist soms `_winapi.CreateProcess`); de installatie toont daardoor geen foutmelding "module '_winapi' has no attribute 'CreateProcess'" meer en herstart via `os.startfile` of Kodi's eigen `RestartApp`.
 - **1.6.0** – **AI Holtenbronx nu ook voor Kodi 21.2 (Omega)**: de wizard herkent automatisch Kodi 22 of 21.2 en gebruikt het juiste manifest (Piers of Omega), de juiste skin (Arctic Zephyr Martian 4.1.13 of 3.20.13), TMDb Helper 5.4.16 en een eigen Kodi 21-menuconfiguratie (Skin Shortcuts 2.x). Bevat ook alle verbeteringen uit 1.5.x (AI Holtenbronx-build, AI VPN, Xstraem, widgets).
 - **1.5.0** – nieuwe **AI Holtenbronx-build**: Arctic Zephyr (martian), 80 add-ons, Xstraem als TMDb Helper-speler, eigen menu's en widgets (Ontdek, Films, Series, Live TV, VPN, Kids, Muziek & Radio, Video, Nieuws & Docs, Weer, Add-ons, Zoeken, Instellingen), ingebouwde gratis open-source **AI VPN** (OpenVPN + VPN Gate), Open-Meteo, AI Holtenbronx-logo/achtergrond en automatische installatie/updates voor de AI-build

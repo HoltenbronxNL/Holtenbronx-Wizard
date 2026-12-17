@@ -41,6 +41,26 @@ OPENVPN_DOWNLOAD = 'https://swupdate.openvpn.org/community/releases/OpenVPN-2.6.
 PROFILE_NAME = 'ai-holtenbronx'
 CREATE_NO_WINDOW = 0x08000000 if os.name == 'nt' else 0
 
+def _is_uwp():
+    """True op Kodi UWP / Xbox (Windows Store-app)."""
+    for cond in ('System.Platform.UWP', 'System.Platform.Xbox'):
+        try:
+            if xbmc.getCondVisibility(cond):
+                return True
+        except Exception:
+            pass
+    try:
+        for special in ('special://xbmc', 'special://home'):
+            path = xbmcvfs.translatePath(special) or ''
+            if 'WindowsApps' in path:
+                return True
+    except Exception:
+        pass
+    return False
+
+
+IS_UWP = _is_uwp()
+
 COUNTRY_NL = {
     'Japan': 'Japan',
     'Korea, Republic of': 'Zuid-Korea',
@@ -195,7 +215,7 @@ def _status():
 
 
 def _get_public_ip(timeout=10):
-    if os.name == 'nt':
+    if os.name == 'nt' and not IS_UWP:
         curl = os.path.join(os.environ.get('SystemRoot', r'C:\Windows'),
                             'System32', 'curl.exe')
         if not os.path.isfile(curl):
@@ -514,6 +534,10 @@ def _country_name(name, code=None):
 
 
 def _do_disconnect():
+    if IS_UWP:
+        _notify('AI VPN gebruikt OpenVPN op Windows (niet beschikbaar op Xbox)',
+                xbmcgui.NOTIFICATION_INFO)
+        return
     if _disconnect(silent=True, wait=True):
         _notify('VPN-verbinding verbroken')
     else:
@@ -529,6 +553,13 @@ def _do_ip():
 
 
 def show_install_info():
+    if IS_UWP:
+        xbmcgui.Dialog().ok(
+            ADDON_NAME,
+            'AI VPN werkt op Windows met OpenVPN.',
+            'Op Xbox/Xbox Series is de OpenVPN-client niet beschikbaar; de '
+            'add-on toont hier wel je publieke IP-adres.')
+        return
     gui = _openvpn_gui()
     if gui:
         xbmcgui.Dialog().ok(
@@ -597,6 +628,17 @@ def _add_item(label, url, icon='DefaultAddonProgram.png', folder=True, label2=''
 
 
 def _show_main():
+    if IS_UWP:
+        _add_item('Status: Xbox (AI VPN gebruikt OpenVPN op Windows)',
+                  _url(action='status'), ICON, folder=False)
+        _add_item('Mijn IP-adres', _url(action='ip'), 'DefaultNetwork.png',
+                  folder=False)
+        _add_item('Uitleg AI VPN op Xbox', _url(action='info'), ICON,
+                  folder=False)
+        _add_item('Vernieuwen', _url(action='refresh'), 'DefaultRefresh.png',
+                  folder=False)
+        xbmcplugin.endOfDirectory(HANDLE, succeeded=True, cacheToDisc=False)
+        return
     connected, info = _status()
     if connected:
         status_label = 'Status: Verbonden'
@@ -662,6 +704,13 @@ def _show_servers(cc):
 
 
 def _show_status():
+    if IS_UWP:
+        xbmcgui.Dialog().ok(
+            ADDON_NAME,
+            'AI VPN gebruikt OpenVPN op Windows.',
+            'Op Xbox/Xbox Series kun je AI VPN gebruiken via je router of een '
+            'Xbox-VPN-app. Onder "Mijn IP-adres" zie je je huidige IP.')
+        return
     connected, info = _status()
     if not _openvpn_gui():
         xbmcgui.Dialog().ok(ADDON_NAME, 'OpenVPN is niet geïnstalleerd.')
@@ -692,6 +741,11 @@ def main():
     action = PARAMS.get('action')
     if not action or action == 'refresh':
         _show_main()
+        return
+    if IS_UWP and action in ('connect_best', 'connect', 'disconnect',
+                             'countries', 'servers'):
+        show_install_info()
+        _finish_action()
         return
     if action == 'countries':
         _show_countries()

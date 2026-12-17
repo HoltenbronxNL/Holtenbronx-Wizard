@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <addons>
-<addon id="plugin.program.novawizard" name="Holtenbronx Wizard" version="1.6.1" provider-name="HoltenbronxNL">
+<addon id="plugin.program.novawizard" name="Holtenbronx Wizard" version="1.6.2" provider-name="HoltenbronxNL">
   <requires>
     <import addon="xbmc.python" version="3.0.0"/>
   </requires>
@@ -9,7 +9,7 @@
   </extension>
   <extension point="xbmc.service" library="service.py" start="login"/>
   <extension point="xbmc.addon.metadata">
-    <summary lang="nl_NL">Installeer en beheer de AI Holtenbronx-, Aether- en NOVA-build (Kodi 22 en 21.2)</summary>
+    <summary lang="nl_NL">Installeer en beheer de AI Holtenbronx-, Aether- en NOVA-build (Kodi 22, 21.x en Xbox/UWP)</summary>
     <description lang="nl_NL">Installeert de AI Holtenbronx-build (Arctic Zephyr Martian, volledig Nederlands, automatisch voor Kodi 22 én Kodi 21.2), de Aether-build (Arctic Fuse 3) of de NOVA-build in een klik, en voert onderhoud uit.</description>
     <summary lang="en_GB">Install and manage the AI Holtenbronx, Aether and NOVA builds</summary>
     <description lang="en_GB">Installs the AI Holtenbronx build (Arctic Zephyr Martian, Dutch), the Aether build (Arctic Fuse 3) or the NOVA build in one click, plus maintenance tools.</description>
@@ -50,7 +50,7 @@
     </assets>
   </extension>
 </addon>
-<addon id="plugin.program.aivpn" name="AI VPN" version="1.0.0" provider-name="HoltenbronxNL">
+<addon id="plugin.program.aivpn" name="AI VPN" version="1.0.1" provider-name="HoltenbronxNL">
   <requires>
     <import addon="xbmc.python" version="3.0.0"/>
   </requires>
@@ -59,7 +59,7 @@
   </extension>
   <extension point="xbmc.addon.metadata">
     <summary lang="nl_NL">Gratis VPN met OpenVPN en VPN Gate</summary>
-    <description lang="nl_NL">Verbindt Kodi met een gratis publieke VPN-server via OpenVPN (VPN Gate). Open source, geen account nodig. Werkt op Windows met de officiële OpenVPN-client (interactive service).</description>
+    <description lang="nl_NL">Verbindt Kodi met een gratis publieke VPN-server via OpenVPN (VPN Gate). Open source, geen account nodig. Werkt op Windows met de officiële OpenVPN-client (interactive service); op Xbox toont hij status en IP.</description>
     <summary lang="en_GB">Free VPN with OpenVPN and VPN Gate</summary>
     <description lang="en_GB">Connects Kodi to a free public VPN server using OpenVPN (VPN Gate). Open source, no account needed. Works on Windows with the official OpenVPN client (interactive service).</description>
     <platform>all</platform>

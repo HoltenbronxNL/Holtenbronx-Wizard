@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Test-script voor de Holtenbronx Wizard v1.6.1.
+"""Test-script voor de Holtenbronx Wizard v1.6.2.
 
 Run dit VOOR installatie op je PC om te verifiëren dat de zip intact is.
 Dit script controleert:
@@ -20,8 +20,8 @@ import re
 import sys
 import zipfile
 
-ZIP_PATH = 'plugin.program.novawizard-1.6.1.zip'
-EXPECTED_VERSION = '1.6.1'
+ZIP_PATH = 'plugin.program.novawizard-1.6.2.zip'
+EXPECTED_VERSION = '1.6.2'
 
 
 def test_zip_integrity():
@@ -166,9 +166,9 @@ def test_fixes():
     print('  OK: service.py aanwezig')
 
     # Check 9: AI VPN add-on ingebakken in de wizard en in de build-config
-    bundled = 'plugin.program.novawizard/resources/plugin.program.aivpn-1.0.0.zip'
+    bundled = 'plugin.program.novawizard/resources/plugin.program.aivpn-1.0.1.zip'
     if bundled not in z.namelist():
-        print('  FOUT: plugin.program.aivpn-1.0.0.zip ontbreekt in de wizard-zip')
+        print('  FOUT: plugin.program.aivpn-1.0.1.zip ontbreekt in de wizard-zip')
         return False
     with zipfile.ZipFile(io.BytesIO(z.read(bundled))) as vz:
         vnames = set(vz.namelist())
@@ -229,12 +229,26 @@ def test_fixes():
             return False
     print('  OK: Kodi 21.2-ondersteuning (Omega + legacy Skin Shortcuts) aanwezig')
 
+    # Check 11: Xbox/UWP-fixes
+    if 'def is_uwp()' not in aether or 'RestartApp' not in aether:
+        print('  FOUT: UWP-detectie of RestartApp ontbreekt in aether.py')
+        return False
+    if 'BINARY_ADDONS' not in ai or 'aether.is_uwp()' not in ai:
+        print('  FOUT: UWP-over-slag binaire add-ons ontbreekt in ai.py')
+        return False
+    with zipfile.ZipFile(io.BytesIO(z.read(bundled))) as vz2:
+        vpn_py = vz2.read('plugin.program.aivpn/default.py').decode()
+        if 'IS_UWP' not in vpn_py:
+            print('  FOUT: UWP-ondersteuning ontbreekt in AI VPN')
+            return False
+    print('  OK: Xbox/UWP-fixes aanwezig (binaire add-ons, herstart, AI VPN)')
+
     return True
 
 
 def main():
     print('=' * 60)
-    print('Holtenbronx Wizard v1.6.1 - Installatie-test')
+    print('Holtenbronx Wizard v1.6.2 - Installatie-test')
     print('=' * 60)
 
     tests = [test_zip_integrity, test_version, test_syntax, test_fixes]

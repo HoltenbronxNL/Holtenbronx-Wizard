@@ -48,16 +48,21 @@ EXTRA_PACKAGES = [
         'all': 'https://holtenbronxnl.github.io/xstraem/kodi/'
                'repository.xstraem/repository.xstraem-1.0.0.zip',
     }),
-    ('plugin.program.aivpn', '1.0.0', {
+    ('plugin.program.aivpn', '1.0.1', {
         'all': 'https://holtenbronxnl.github.io/Holtenbronx-Wizard/kodi/'
-               'plugin.program.aivpn/plugin.program.aivpn-1.0.0.zip',
+               'plugin.program.aivpn/plugin.program.aivpn-1.0.1.zip',
     }),
 ]
 
 # Pakketten die in de wizard-zip zitten en zo offline kunnen worden geinstalleerd.
 LOCAL_PACKAGES = {
-    'plugin.program.aivpn': 'plugin.program.aivpn-1.0.0.zip',
+    'plugin.program.aivpn': 'plugin.program.aivpn-1.0.1.zip',
 }
+
+BINARY_ADDONS = (
+    'inputstream.adaptive', 'inputstream.ffmpegdirect', 'inputstream.rtmp',
+    'pvr.iptvsimple', 'pvr.plutotv',
+)
 
 MANIFEST = os.path.join(aether.ADDON_PATH, 'resources', 'lib', 'ai_manifest.json')
 MANIFEST_21 = os.path.join(aether.ADDON_PATH, 'resources', 'lib',
@@ -91,7 +96,16 @@ def _kodi_major():
 
 def target_label(major=None):
     major = KODI_MAJOR if major is None else int(major)
-    return 'Kodi 21.2 (Omega)' if major <= 21 else 'Kodi 22'
+    if major <= 21:
+        try:
+            label = xbmc.getInfoLabel('System.BuildVersion') or ''
+            match = re.match(r'\s*(\d+\.\d+)', str(label))
+            if match:
+                return 'Kodi %s (Omega)' % match.group(1)
+        except Exception:
+            pass
+        return 'Kodi 21 (Omega)'
+    return 'Kodi 22'
 
 
 def _load_manifest(major=None):
@@ -244,6 +258,23 @@ def _installed_version(addon_id):
 
 
 def _install_addon(addon_id, version, paths, force=False):
+    # Xbox/UWP laadt binaire add-ons (DLL\'s) alleen uit het Kodi-app-pakket.
+    # Een losse Windows-zip in special://home/addons overschrijft of breekt de
+    # ingebouwde versie; daarom slaan we die op UWP/Xbox over en verwijderen we
+    # een eerdere (mogelijk kapotte) kopie.
+    if aether.is_uwp() and addon_id in BINARY_ADDONS:
+        dst = os.path.join(aether.ADDONS, addon_id)
+        if os.path.isdir(dst):
+            shutil.rmtree(dst, ignore_errors=True)
+            xbmc.log('[Holtenbronx Wizard] UWP: oude %s verwijderd' % addon_id,
+                     xbmc.LOGINFO)
+        xbmc.executebuiltin('UpdateLocalAddons')
+        xbmc.sleep(300)
+        if aether._known(addon_id):
+            aether._enable(addon_id)
+        xbmc.log('[Holtenbronx Wizard] UWP: %s gebruikt ingebouwde versie'
+                 % addon_id, xbmc.LOGINFO)
+        return True
     if not force and aether._on_disk(addon_id):
         current = _installed_version(addon_id)
         same_version = (not version or not current or current == version)

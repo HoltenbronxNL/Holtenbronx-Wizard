@@ -123,6 +123,24 @@ def _reload_skin():
     xbmc.executebuiltin('AlarmClock(holtenbronxreload,ReloadSkin(),00:02,silent)')
 
 
+def is_uwp():
+    """True op Kodi UWP / Xbox (Windows Store-app)."""
+    for cond in ('System.Platform.UWP', 'System.Platform.Xbox'):
+        try:
+            if xbmc.getCondVisibility(cond):
+                return True
+        except Exception:
+            pass
+    try:
+        for special in ('special://xbmc', 'special://home'):
+            path = xbmcvfs.translatePath(special) or ''
+            if 'WindowsApps' in path:
+                return True
+    except Exception:
+        pass
+    return False
+
+
 def _kodi_executable():
     """Pad naar de Kodi-applicatie, of None als dat niet te bepalen is."""
     if os.name != 'nt':
@@ -201,6 +219,11 @@ def restart_kodi():
     nooit een fout door: een mislukte herstart mag de installatie niet breken.
     """
     try:
+        if is_uwp():
+            xbmc.log('[Holtenbronx Wizard] Xbox/UWP: herstart via RestartApp',
+                     xbmc.LOGINFO)
+            xbmc.executebuiltin('RestartApp')
+            return True
         executable = _kodi_executable()
         if executable:
             try:
