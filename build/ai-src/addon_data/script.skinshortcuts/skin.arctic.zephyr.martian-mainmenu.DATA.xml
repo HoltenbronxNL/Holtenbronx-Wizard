@@ -1,0 +1,109 @@
+<?xml version='1.0' encoding='utf-8'?>
+<shortcuts>
+    <shortcut>
+        <label>Ontdek</label>
+        <label2>AI Holtenbronx</label2>
+        <defaultID>discover</defaultID>
+        <icon>special://profile/addon_data/skin.arctic.zephyr.martian/ai-icons/ai-discover.png</icon>
+        <thumb />
+        <action>ActivateWindow(Videos,plugin://plugin.video.themoviedb.helper/?info=trending_week&amp;tmdb_type=movie,return)</action>
+    </shortcut>
+    <shortcut>
+        <label>Films</label>
+        <label2>AI Holtenbronx</label2>
+        <defaultID>movies</defaultID>
+        <icon>special://skin/extras/icons/film.png</icon>
+        <thumb />
+        <action>ActivateWindow(Videos,plugin://plugin.video.themoviedb.helper/?info=popular&amp;tmdb_type=movie,return)</action>
+    </shortcut>
+    <shortcut>
+        <label>Series</label>
+        <label2>AI Holtenbronx</label2>
+        <defaultID>tvshows</defaultID>
+        <icon>special://skin/extras/icons/tv.png</icon>
+        <thumb />
+        <action>ActivateWindow(Videos,plugin://plugin.video.themoviedb.helper/?info=popular&amp;tmdb_type=tv,return)</action>
+    </shortcut>
+    <shortcut>
+        <label>Live TV</label>
+        <label2>AI Holtenbronx</label2>
+        <defaultID>livetv</defaultID>
+        <icon>special://skin/extras/icons/livetv.png</icon>
+        <thumb />
+        <action>ActivateWindow(TVChannels)</action>
+        <visible>System.HasAddon(pvr.plutotv) | Pvr.HasTVChannels</visible>
+    </shortcut>
+    <shortcut>
+        <label>VPN</label>
+        <label2>AI Holtenbronx</label2>
+        <defaultID>vpn</defaultID>
+        <icon>special://skin/extras/icons/healthshield.png</icon>
+        <thumb />
+        <action>ActivateWindow(Programs,plugin://plugin.program.aivpn/,return)</action>
+    </shortcut>
+    <shortcut>
+        <label>Kids</label>
+        <label2>AI Holtenbronx</label2>
+        <defaultID>kids</defaultID>
+        <icon>special://skin/extras/icons/castle.png</icon>
+        <thumb />
+        <action>ActivateWindow(Videos,plugin://plugin.video.pbskids/,return)</action>
+    </shortcut>
+    <shortcut>
+        <label>Muziek &amp; Radio</label>
+        <label2>AI Holtenbronx</label2>
+        <defaultID>music</defaultID>
+        <icon>special://skin/extras/icons/songs.png</icon>
+        <thumb />
+        <action>ActivateWindow(Music,plugin://plugin.audio.radiobrowser/,return)</action>
+    </shortcut>
+    <shortcut>
+        <label>Video</label>
+        <label2>AI Holtenbronx</label2>
+        <defaultID>videos</defaultID>
+        <icon>special://skin/extras/icons/videoplay.png</icon>
+        <thumb />
+        <action>ActivateWindow(Videos,Addons,return)</action>
+    </shortcut>
+    <shortcut>
+        <label>Nieuws &amp; Docs</label>
+        <label2>AI Holtenbronx</label2>
+        <defaultID>nieuws</defaultID>
+        <icon>special://skin/extras/icons/compass.png</icon>
+        <thumb />
+        <action>ActivateWindow(Videos,plugin://plugin.video.ardaktuell/,return)</action>
+    </shortcut>
+    <shortcut>
+        <label>Weer</label>
+        <label2>AI Holtenbronx</label2>
+        <defaultID>weather</defaultID>
+        <icon>special://skin/extras/icons/sun.png</icon>
+        <thumb />
+        <action>ActivateWindow(Weather)</action>
+        <visible>!String.IsEmpty(Weather.Plugin)</visible>
+    </shortcut>
+    <shortcut>
+        <label>Add-ons</label>
+        <label2>AI Holtenbronx</label2>
+        <defaultID>addons</defaultID>
+        <icon>special://skin/extras/icons/addons.png</icon>
+        <thumb />
+        <action>ActivateWindow(AddonBrowser)</action>
+    </shortcut>
+    <shortcut>
+        <label>Zoeken</label>
+        <label2>AI Holtenbronx</label2>
+        <defaultID>search</defaultID>
+        <icon>special://skin/extras/icons/search.png</icon>
+        <thumb />
+        <action>ActivateWindow(Videos,plugin://plugin.video.themoviedb.helper/?info=search&amp;tmdb_type=both,return)</action>
+    </shortcut>
+    <shortcut>
+        <label>Instellingen</label>
+        <label2>AI Holtenbronx</label2>
+        <defaultID>settings</defaultID>
+        <icon>special://skin/extras/icons/settings.png</icon>
+        <thumb />
+        <action>ActivateWindow(Settings)</action>
+    </shortcut>
+</shortcuts>

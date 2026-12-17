@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Test-script voor de Holtenbronx Wizard v1.5.0.
+"""Test-script voor de Holtenbronx Wizard v1.6.0.
 
 Run dit VOOR installatie op je PC om te verifiëren dat de zip intact is.
 Dit script controleert:
 1. Zip-integriteit (geen corrupte bestanden)
-2. Versie-correctheid (moet 1.5.0 zijn)
+2. Versie-correctheid (moet 1.6.0 zijn)
 3. Syntax-check van alle Python-modules
 4. Aanwezigheid van kritieke fixes (temp-fallback, long-path, hash-staging, AI-build)
 
@@ -20,8 +20,8 @@ import re
 import sys
 import zipfile
 
-ZIP_PATH = 'plugin.program.novawizard-1.5.0.zip'
-EXPECTED_VERSION = '1.5.0'
+ZIP_PATH = 'plugin.program.novawizard-1.6.0.zip'
+EXPECTED_VERSION = '1.6.0'
 
 
 def test_zip_integrity():
@@ -187,12 +187,48 @@ def test_fixes():
         return False
     print('  OK: AI VPN en Xstraem-widgets aanwezig')
 
+    # Check 10: Kodi 21.2-ondersteuning (Omega-manifest, skin 3.20.13 en
+    # klassiek Skin Shortcuts-formaat voor script.skinshortcuts 2.x)
+    if 'plugin.program.novawizard/resources/lib/ai_manifest_21.json' not in z.namelist():
+        print('  FOUT: ai_manifest_21.json ontbreekt in de wizard-zip')
+        return False
+    manifest21 = json.loads(z.read(
+        'plugin.program.novawizard/resources/lib/ai_manifest_21.json').decode())
+    p21 = {p['id']: p for p in manifest21.get('packages', [])}
+    if p21.get('skin.arctic.zephyr.martian', {}).get('version') != '3.20.13':
+        print('  FOUT: Kodi 21-manifest gebruikt niet skin 3.20.13')
+        return False
+    if p21.get('plugin.video.themoviedb.helper', {}).get('version') != '5.4.16':
+        print('  FOUT: Kodi 21-manifest gebruikt niet TMDb Helper 5.4.16')
+        return False
+    if 'script.module.simpleeval' not in p21:
+        print('  FOUT: script.module.simpleeval ontbreekt in Kodi 21-manifest')
+        return False
+    for needle in ('ai_manifest_21.json', 'def target_label', 'KODI_MAJOR',
+                   'MIRROR_BASE_21'):
+        if needle not in ai:
+            print('  FOUT: %s ontbreekt in ai.py' % needle)
+            return False
+    with zipfile.ZipFile(io.BytesIO(z.read('plugin.program.novawizard/resources/ai-config.zip'))) as cz3:
+        for required in (
+                'addon_data/script.skinshortcuts/skin.arctic.zephyr.martian-mainmenu.DATA.xml',
+                'addon_data/script.skinshortcuts/skin.arctic.zephyr.martian.properties'):
+            if required not in cz3.namelist():
+                print('  FOUT: %s ontbreekt in ai-config.zip' % required)
+                return False
+        props = json.loads(cz3.read(
+            'addon_data/script.skinshortcuts/skin.arctic.zephyr.martian.properties').decode())
+        if not any(row[2] == 'widgetPath' for row in props):
+            print('  FOUT: widgetPath ontbreekt in klassieke skin-shortcuts-properties')
+            return False
+    print('  OK: Kodi 21.2-ondersteuning (Omega + legacy Skin Shortcuts) aanwezig')
+
     return True
 
 
 def main():
     print('=' * 60)
-    print('Holtenbronx Wizard v1.5.0 - Installatie-test')
+    print('Holtenbronx Wizard v1.6.0 - Installatie-test')
     print('=' * 60)
 
     tests = [test_zip_integrity, test_version, test_syntax, test_fixes]

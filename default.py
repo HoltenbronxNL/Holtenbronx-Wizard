@@ -4,6 +4,7 @@
 Ondersteunt ook aanroepen zonder menu, bijvoorbeeld vanuit een snelkoppeling:
   plugin://plugin.program.novawizard/?action=ai
   plugin://plugin.program.novawizard/?action=ai&silent=1
+  plugin://plugin.program.novawizard/?action=ai&target=21&silent=1
   plugin://plugin.program.novawizard/?action=ai-fresh
   plugin://plugin.program.novawizard/?action=ai-restore
   plugin://plugin.program.novawizard/?action=install        (Aether)
@@ -48,9 +49,11 @@ def main():
     params = _params()
     action = params.get('action')
     if action == 'ai':
-        ai.install(silent=params.get('silent') == '1')
+        ai.install(silent=params.get('silent') == '1',
+                   target=params.get('target'))
     elif action == 'ai-fresh':
-        ai.fresh_install(silent=params.get('silent') == '1')
+        ai.fresh_install(silent=params.get('silent') == '1',
+                         target=params.get('target'))
     elif action == 'ai-restore':
         ai.restore()
     elif action == 'install':

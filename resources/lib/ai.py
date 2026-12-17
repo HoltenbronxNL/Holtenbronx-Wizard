@@ -1,16 +1,19 @@
 # -*- coding: utf-8 -*-
-"""Installatie van de AI Holtenbronx-build (skin Arctic Zephyr Martian) voor Kodi 22.
+"""Installatie van de AI Holtenbronx-build (skin Arctic Zephyr Martian).
 
-De wizard installeert de skin met alle benodigde add-ons rechtstreeks uit de
-Kodi-mirror (piers) en Xstraem uit de eigen repository. Daarna worden de
-Nederlandse build-instellingen, menu's en widgets toegepast.
+Werkt op Kodi 22 (Piers, skin 4.1.13) en Kodi 21.2 (Omega, skin 3.20.13).
+De wizard kiest automatisch de juiste manifesten en Kodi-mirror (piers of
+omega). Daarna worden de Nederlandse build-instellingen, menu's en widgets
+toegepast.
 Er worden geen zenders, streams of accountgegevens meegeleverd.
 """
 
 import hashlib
 import json
 import os
+import re
 import shutil
+import time
 import zipfile
 
 import xbmc
@@ -24,9 +27,10 @@ import aether
 SKIN_ID = 'skin.arctic.zephyr.martian'
 CONFIG_ZIP = 'ai-config.zip'
 BUILD_NAME = 'AI Holtenbronx'
-USER_AGENT = 'Holtenbronx-Wizard/1.5'
+USER_AGENT = 'Holtenbronx-Wizard/1.6'
 
 MIRROR_BASE = 'https://mirrors.kodi.tv/addons/piers/'
+MIRROR_BASE_21 = 'https://mirrors.kodi.tv/addons/omega/'
 _FALLBACKS = {
     'https://holtenbronxnl.github.io/Holtenbronx-Wizard/':
         'https://raw.githubusercontent.com/HoltenbronxNL/Holtenbronx-Wizard/main/',
@@ -56,6 +60,8 @@ LOCAL_PACKAGES = {
 }
 
 MANIFEST = os.path.join(aether.ADDON_PATH, 'resources', 'lib', 'ai_manifest.json')
+MANIFEST_21 = os.path.join(aether.ADDON_PATH, 'resources', 'lib',
+                            'ai_manifest_21.json')
 
 
 def _known(addon_id=SKIN_ID):
@@ -63,23 +69,72 @@ def _known(addon_id=SKIN_ID):
     return aether._known(addon_id)
 
 
-def _load_manifest():
+PACKAGES = []
+NEEDED = ()
+MIRROR = MIRROR_BASE
+KODI_MAJOR = 22
+MANIFEST_PATH = MANIFEST
+
+
+def _kodi_major():
+    """Bepaal de draaiende Kodi-versie (21.x = Omega, 22.x = Piers)."""
+    label = ''
+    try:
+        label = xbmc.getInfoLabel('System.BuildVersion') or ''
+    except Exception:
+        pass
+    match = re.match(r'\s*(\d+)', str(label))
+    if match:
+        return 21 if int(match.group(1)) <= 21 else 22
+    return 22
+
+
+def target_label(major=None):
+    major = KODI_MAJOR if major is None else int(major)
+    return 'Kodi 21.2 (Omega)' if major <= 21 else 'Kodi 22'
+
+
+def _load_manifest(major=None):
+    """Laad het manifest voor de actieve Kodi-versie (of een geforceerde)."""
+    global PACKAGES, NEEDED, MIRROR, KODI_MAJOR, MANIFEST_PATH
+    major = _kodi_major() if major is None else int(major)
+    KODI_MAJOR = 21 if major <= 21 else 22
+    MANIFEST_PATH = MANIFEST_21 if KODI_MAJOR == 21 else MANIFEST
+    MIRROR = MIRROR_BASE_21 if KODI_MAJOR == 21 else MIRROR_BASE
     packages = []
     try:
-        with open(MANIFEST, encoding='utf-8') as handle:
+        with open(MANIFEST_PATH, encoding='utf-8') as handle:
             data = json.load(handle)
         for item in data.get('packages', []):
             packages.append((item['id'], item.get('version', ''),
                              item.get('paths', {})))
     except Exception as exc:
-        xbmc.log('[Holtenbronx Wizard] ai_manifest.json niet leesbaar: %s' % exc,
-                 xbmc.LOGERROR)
+        xbmc.log('[Holtenbronx Wizard] %s niet leesbaar: %s'
+                 % (os.path.basename(MANIFEST_PATH), exc), xbmc.LOGERROR)
     packages.extend(EXTRA_PACKAGES)
-    return packages
+    PACKAGES = packages
+    NEEDED = tuple(addon_id for addon_id, _ver, _paths in PACKAGES)
+    try:
+        xbmc.log('[Holtenbronx Wizard] AI-doel: %s (%d pakketten)'
+                 % (target_label(), len(PACKAGES)), xbmc.LOGINFO)
+    except Exception:
+        pass
+    return PACKAGES
 
 
-PACKAGES = _load_manifest()
-NEEDED = tuple(addon_id for addon_id, _ver, _paths in PACKAGES)
+def select_target(target=None):
+    """Kies expliciet een Kodi-doel (21/22) of automatische detectie."""
+    if target is None or str(target).strip() == '':
+        return _load_manifest()
+    text = str(target).strip().lower()
+    if text.startswith('21') or text == 'omega':
+        return _load_manifest(21)
+    if text.startswith('22') or text == 'piers':
+        return _load_manifest(22)
+    return _load_manifest()
+
+
+_load_manifest()
 
 
 def _platform_key():
@@ -113,7 +168,7 @@ def _package_url(paths):
         return None
     if rel.startswith('http://') or rel.startswith('https://'):
         return rel
-    return MIRROR_BASE + rel
+    return MIRROR + rel
 
 
 def _quiet_download(url, dest):
@@ -145,12 +200,13 @@ def _install_package(addon_id, url, local_path=None):
     if local_path and os.path.isfile(local_path):
         zpath = local_path
     else:
-        zpath = os.path.join(aether.TEMP, '%s.zip' % addon_id)
+        zpath = os.path.join(aether.TEMP, '%s_%d.zip' % (addon_id, os.getpid()))
         if not _download_with_fallback(url, zpath):
             return False
 
     digest = hashlib.md5(addon_id.encode()).hexdigest()[:8]
-    stage = os.path.join(aether.TEMP, 'ai_pkg_%s' % digest)
+    stage = os.path.join(aether.TEMP, 'ai_pkg_%s_%d' % (digest, os.getpid()))
+    shutil.rmtree(stage, ignore_errors=True)
     if not aether._extract(zpath, stage):
         return False
 
@@ -171,6 +227,12 @@ def _install_package(addon_id, url, local_path=None):
     if os.path.isdir(dst):
         shutil.rmtree(dst, ignore_errors=True)
     shutil.copytree(src, dst, dirs_exist_ok=True)
+    shutil.rmtree(stage, ignore_errors=True)
+    if not local_path:
+        try:
+            os.remove(zpath)
+        except OSError:
+            pass
     return aether._wait_known(addon_id)
 
 
@@ -342,7 +404,8 @@ def _apply_config(zpath=None):
                           'Het build-pakket ontbreekt (%s).' % CONFIG_ZIP)
         return False
 
-    stage = os.path.join(aether.TEMP, 'ai_config')
+    stage = os.path.join(aether.TEMP, 'ai_config_%d' % os.getpid())
+    shutil.rmtree(stage, ignore_errors=True)
     if not aether._extract(zpath, stage):
         return False
 
@@ -361,8 +424,39 @@ def _apply_config(zpath=None):
             except Exception as exc:
                 aether._error_box('Holtenbronx Wizard',
                                   'Kopieeren mislukt (%s):\n%s' % (rel, exc))
+                shutil.rmtree(stage, ignore_errors=True)
                 return False
+    shutil.rmtree(stage, ignore_errors=True)
+    # Laat Skin Shortcuts de menu's opnieuw opbouwen (oud .hash-bestand weg).
+    ss_data = os.path.join(aether.USERDATA, 'addon_data', 'script.skinshortcuts')
+    if os.path.isdir(ss_data):
+        for name in os.listdir(ss_data):
+            if not name.startswith(SKIN_ID + '.'):
+                continue
+            if (name.endswith('.hash') or name.endswith('.hashes')
+                    or name.endswith('.userdata.json.bak')):
+                try:
+                    os.remove(os.path.join(ss_data, name))
+                except OSError:
+                    pass
     return copied > 0
+
+
+def _write_version_variant():
+    """Leg vast voor welke Kodi-versie deze build is geinstalleerd."""
+    path = os.path.join(aether.USERDATA, 'ai-version.json')
+    try:
+        data = {}
+        if os.path.isfile(path):
+            with open(path, encoding='utf-8') as handle:
+                data = json.load(handle)
+        data['kodi'] = '21.2' if KODI_MAJOR == 21 else '22'
+        data['manifest'] = os.path.basename(MANIFEST_PATH)
+        with open(path, 'w', encoding='utf-8') as handle:
+            json.dump(data, handle)
+    except Exception as exc:
+        xbmc.log('[Holtenbronx Wizard] ai-version.json bijwerken mislukt: %s'
+                 % exc, xbmc.LOGWARNING)
 
 
 def _set_weather():
@@ -370,8 +464,67 @@ def _set_weather():
                 {'setting': 'weather.addon', 'value': 'weather.openmeteo'})
 
 
-def install(silent=False, force=False):
+def _lock_path():
+    return os.path.join(aether.TEMP, 'ai_install.lock')
+
+
+def _acquire_lock(timeout=300):
+    """Voorkom dat twee installaties tegelijk lopen (bijv. auto + handmatig)."""
+    try:
+        os.makedirs(aether.TEMP, exist_ok=True)
+    except Exception:
+        pass
+    path = _lock_path()
+    deadline = time.time() + timeout
+    while True:
+        try:
+            fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.write(fd, str(os.getpid()).encode())
+            os.close(fd)
+            return True
+        except OSError:
+            try:
+                if time.time() - os.path.getmtime(path) > 900:
+                    os.remove(path)
+                    continue
+            except OSError:
+                pass
+            if time.time() > deadline:
+                return False
+            xbmc.sleep(1000)
+
+
+def _release_lock():
+    try:
+        os.remove(_lock_path())
+    except OSError:
+        pass
+
+
+def install(silent=False, force=False, target=None):
+    """Volledige installatie met vergrendeling tegen gelijktijdige runs."""
+    if not _acquire_lock():
+        xbmc.log('[Holtenbronx Wizard] andere installatie duurt te lang; '
+                 'nieuwe poging gestart', xbmc.LOGWARNING)
+        try:
+            os.remove(_lock_path())
+        except OSError:
+            pass
+        if not _acquire_lock(timeout=60):
+            if not silent:
+                aether._error_box('Holtenbronx Wizard',
+                                  'Er loopt al een installatie.')
+            return
+    try:
+        _install_impl(silent=silent, force=force, target=target)
+    finally:
+        _release_lock()
+
+
+def _install_impl(silent=False, force=False, target=None):
     """Volledige installatie: skin, add-ons, Xstraem en Nederlandse instellingen."""
+    select_target(target)
+    variant = target_label()
     aether.QUIET = bool(silent)
 
     for folder in (aether.TEMP, aether.ADDONS, aether.USERDATA):
@@ -380,9 +533,9 @@ def install(silent=False, force=False):
     if not silent:
         if not xbmcgui.Dialog().yesno(
                 'Holtenbronx Wizard',
-                '%s-build installeren?' % BUILD_NAME,
-                'Skin Arctic Zephyr Martian, alle add-ons, Xstraem en de '
-                'Nederlandse menu\'s en widgets worden geplaatst.'):
+                '%s-build installeren (%s)?' % (BUILD_NAME, variant),
+                'Skin Arctic Zephyr Martian, alle add-ons, Xstraem, AI VPN en '
+                'de Nederlandse menu\'s en widgets worden geplaatst.'):
             aether.QUIET = False
             return
 
@@ -417,6 +570,7 @@ def install(silent=False, force=False):
             progress.close()
             aether.QUIET = False
             return
+        _write_version_variant()
 
         progress.update(84, 'Weer en add-ons instellen...')
         _set_weather()
@@ -502,11 +656,13 @@ def _backup_build():
     return zpath
 
 
-def fresh_install(silent=False):
+def fresh_install(silent=False, target=None):
     """Verwijder alleen de AI-build en installeer die daarna volledig opnieuw.
 
     Xstraem-accounts, je mediabibliotheek en bronnen blijven behouden.
     """
+    select_target(target)
+    effective_target = KODI_MAJOR
     if not silent:
         choice = xbmcgui.Dialog().yesno(
             'Holtenbronx Wizard - Fresh install',
@@ -535,19 +691,19 @@ def fresh_install(silent=False):
     xbmc.sleep(1000)
 
     for addon_id in NEEDED:
-        target = os.path.join(aether.ADDONS, addon_id)
-        if os.path.isdir(target):
-            shutil.rmtree(target, ignore_errors=True)
+        addon_path = os.path.join(aether.ADDONS, addon_id)
+        if os.path.isdir(addon_path):
+            shutil.rmtree(addon_path, ignore_errors=True)
     for relative in ('addon_data/' + SKIN_ID,
                      'addon_data/script.skinshortcuts'):
-        target = os.path.join(aether.USERDATA, relative)
-        if os.path.isdir(target):
-            shutil.rmtree(target, ignore_errors=True)
+        data_path = os.path.join(aether.USERDATA, relative)
+        if os.path.isdir(data_path):
+            shutil.rmtree(data_path, ignore_errors=True)
 
     xbmc.executebuiltin('UpdateLocalAddons')
     xbmc.sleep(1500)
 
-    install(silent=True, force=True)
+    install(silent=True, force=True, target=effective_target)
 
     if not aether._known(SKIN_ID):
         aether._error_box('Holtenbronx Wizard',

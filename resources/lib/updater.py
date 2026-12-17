@@ -53,7 +53,7 @@ def _resolve_temp():
 ADDON_ID = 'plugin.program.novawizard'
 DEFAULT_BASE = 'https://holtenbronxnl.github.io/Holtenbronx-Wizard/kodi/'
 RAW_BASE = 'https://raw.githubusercontent.com/HoltenbronxNL/Holtenbronx-Wizard/main/kodi/'
-USER_AGENT = 'Holtenbronx-Wizard/1.5'
+USER_AGENT = 'Holtenbronx-Wizard/1.6'
 CHECK_INTERVAL = 6 * 3600
 START_DELAY = 45 * 1000
 

@@ -1,10 +1,12 @@
 # Holtenbronx Wizard
 
-Eén klik en Kodi staat klaar. De wizard installeert een complete Kodi 22-build en
-voert onderhoud uit. Er zitten **geen** zenders, streams of accountgegevens in de
-build; die stel je zelf in (bijvoorbeeld met Xstraem).
+Eén klik en Kodi staat klaar. De wizard installeert een complete Kodi 22-build
+én een aparte **Kodi 21.2 (Omega)**-variant van AI Holtenbronx en voert onderhoud
+uit. De wizard kiest automatisch de juiste versie. Er zitten **geen** zenders,
+streams of accountgegevens in de build; die stel je zelf in (bijvoorbeeld met
+Xstraem).
 
-**Laatste release: [v1.5.0](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/tag/v1.5.0)**
+**Laatste release: [v1.6.0](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/tag/v1.6.0)**
 ([downloads](#downloaden) · [controlegetallen](SHA256SUMS.txt))
 
 ![AI Holtenbronx: nieuwe Kodi 22-build](docs/ai-holtenbronx.jpg)
@@ -19,15 +21,18 @@ build; die stel je zelf in (bijvoorbeeld met Xstraem).
 
 ### AI Holtenbronx (nieuw)
 
+- werkt op **Kodi 22** én **Kodi 21.2 (Omega)**: de wizard kiest automatisch de
+  juiste manifesten, Kodi-mirror (piers of omega), skin (4.1.13 of 3.20.13) en
+  menu-bestanden (Skin Shortcuts 3.x of 2.x)
 - eigen donkerblauwe look met cyaan/violet accenten en AI Holtenbronx-logo
-- menu: **Ontdek · Films · Series · Live TV · Kids · Muziek & Radio · Video · Nieuws & Docs · Weer · Add-ons · Zoeken · Instellingen**
+- menu: **Ontdek · Films · Series · Live TV · VPN · Kids · Muziek & Radio · Video · Nieuws & Docs · Weer · Add-ons · Zoeken · Instellingen**
 - per menu eigen widgetrijen: TMDb Trending, Populair, Nu in de bioscoop, Vandaag op TV, YouTube, radio, nieuws en documentaires
 - **Xstraem** standaard meegeïnstalleerd en gekoppeld als TMDb Helper-speler
 - **AI VPN** in het hoofdmenu: gratis, open-source VPN via OpenVPN + VPN Gate (geen account; één klik verbinden of land/server kiezen; werkt op Windows met de officiële OpenVPN-client, die de add-on desnoods zelf installeert)
 - live-tv en TV-gids via je eigen Xtream/M3U-provider (IPTV Simple + Pluto TV)
 - Nederlands menu, Nederlandse widgettitels, TMDb Helper in het Nederlands
 - weer via Open-Meteo, zoeken via TMDb Helper en Global Search, volgende aflevering via Up Next
-- 80 legale add-ons en modules: YouTube, VRT MAX, Retrospect, Dumpert, Pluto TV, NPO/RTL via Xstraem, radio (Radio Browser, SomaFM, VRT, Radio.de, SoundCloud, Mixcloud, podcasts), ARD/ARTE, SVT, NRK, PBS Kids, Red Bull TV, ESA, Vimeo, Dailymotion en meer
+- 80+ legale add-ons en modules: YouTube, VRT MAX, Retrospect, Dumpert, Pluto TV, NPO/RTL via Xstraem, radio (Radio Browser, SomaFM, VRT, Radio.de, SoundCloud, Mixcloud, podcasts), ARD/ARTE, SVT, NRK, PBS Kids, Red Bull TV, ESA, Vimeo, Dailymotion en meer
 - eigen build-config: `build/ai-config.zip` (bron in `build/ai-src/`, logo's in `build/ai-assets/`)
 
 ### Aether
@@ -48,12 +53,12 @@ build; die stel je zelf in (bijvoorbeeld met Xstraem).
 
 | Bestand | Wat het is | Download |
 |---|---|---|
-| Repository 1.1.2 | verplicht voor installatie en updates | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.5.0/repository.holtenbronx-1.1.2.zip) |
-| Wizard 1.5.0 | de wizard zelf | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.5.0/plugin.program.novawizard-1.5.0.zip) |
-| AI VPN 1.0.0 | gratis open-source VPN (OpenVPN + VPN Gate), zit ook in de wizard | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.5.0/plugin.program.aivpn-1.0.0.zip) |
-| AI-config | AI Holtenbronx-instellingen, menu's en widgets (los) | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.5.0/ai-config.zip) |
-| NOVA-build | volledige NOVA-build (16 MB) | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.5.0/nova-build.zip) |
-| Aether-config | Nederlandse instellingen (los) | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.5.0/aether-config.zip) |
+| Repository 1.1.2 | verplicht voor installatie en updates | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.6.0/repository.holtenbronx-1.1.2.zip) |
+| Wizard 1.6.0 | de wizard zelf (Kodi 22 + 21.2) | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.6.0/plugin.program.novawizard-1.6.0.zip) |
+| AI VPN 1.0.0 | gratis open-source VPN (OpenVPN + VPN Gate), zit ook in de wizard | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.6.0/plugin.program.aivpn-1.0.0.zip) |
+| AI-config | AI Holtenbronx-instellingen, menu's en widgets (Kodi 22 + 21.2) | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.6.0/ai-config.zip) |
+| NOVA-build | volledige NOVA-build (16 MB) | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.6.0/nova-build.zip) |
+| Aether-config | Nederlandse instellingen (los) | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.6.0/aether-config.zip) |
 
 **Controle:** vergelijk je download met `SHA256SUMS.txt`.
 In PowerShell: `Get-FileHash bestand.zip -Algorithm SHA256`.
@@ -73,14 +78,14 @@ Installeer `repository.holtenbronx-1.1.2.zip` (Kodi → Add-ons → Installeren 
 Add-ons → Installeren vanuit repository → **Holtenbronx Repository** →
 Programma-add-ons → **Holtenbronx Wizard**.
 
-Liever direct: installeer `plugin.program.novawizard-1.5.0.zip`.
+Liever direct: installeer `plugin.program.novawizard-1.6.0.zip`.
 
 ### 3. Build plaatsen
 
 Open de wizard en kies **AI Holtenbronx-build installeren (Arctic Zephyr Martian)**,
 **Aether-build installeren (Arctic Fuse 3)** of **NOVA-build installeren**. De wizard:
 
-1. downloadt en plaatst alle benodigde add-ons rechtstreeks (AI: 80 pakketten uit de Kodi-mirror, plus Xstraem en AI VPN uit de eigen repository; Aether: jurialmunkey-repository; NOVA: de NOVA-bestanden),
+1. downloadt en plaatst alle benodigde add-ons rechtstreeks (AI: 80+ pakketten uit de Kodi-mirror — automatisch `piers` op Kodi 22 of `omega` op Kodi 21.2 — plus Xstraem en AI VPN uit de eigen repository; Aether: jurialmunkey-repository; NOVA: de NOVA-bestanden),
 2. installeert de skin met de benodigde add-ons,
 3. past de Nederlandse menu-indeling, widgets en skininstellingen toe,
 4. zet de skin actief en herlaadt Kodi.
@@ -112,12 +117,14 @@ volledig opnieuw neer:
 
 ## Wat zit er in de builds?
 
-- **AI Holtenbronx**: skin Arctic Zephyr (martian) met 80 add-ons uit de
+- **AI Holtenbronx**: skin Arctic Zephyr (martian) met 80+ add-ons uit de
   Kodi-mirror, Xstraem 3.7.0, repository.xstraem, TMDb Helper (Nederlands) met
   Xstraem als speler, AI VPN (OpenVPN + VPN Gate), Skin Shortcuts-menu's en widgets, Skin Variables,
   Global Search, Up Next, Open-Meteo, IPTV Simple, Pluto TV, Inputstream
   Adaptive/FFmpegDirect/RTMP en alle video-, audio- en nieuwsadd-ons uit het
-  menu. Config: `build/ai-config.zip`, manifest: `resources/lib/ai_manifest.json`
+  menu. Config: `build/ai-config.zip`, manifest Kodi 22:
+  `resources/lib/ai_manifest.json`, manifest Kodi 21.2:
+  `resources/lib/ai_manifest_21.json`
 - **Aether**: skin Arctic Fuse 3 met de bijbehorende officiële add-ons
   (TMDb Helper, Skin Variables, Texture Maker, lettertypen en weericonen)
 - **NOVA**: skin.nova met Xstraem en bijbehorende repo
@@ -140,7 +147,8 @@ volledig opnieuw neer:
 addon.xml                          wizard-definitie (plugin.program.novawizard)
 default.py                         startpunt, ook met ?action=ai|ai-fresh|ai-restore|install|restore
 resources/lib/ai.py                AI Holtenbronx-build installeren, herstellen en fresh install
-resources/lib/ai_manifest.json     vaste pakketlijst en mirrorpaden voor de AI-build
+resources/lib/ai_manifest.json     vaste pakketlijst en mirrorpaden voor Kodi 22 (piers)
+resources/lib/ai_manifest_21.json  vaste pakketlijst en mirrorpaden voor Kodi 21.2 (omega)
 resources/lib/aether.py            Aether-build installeren, herstellen en fresh install
 resources/lib/updater.py           automatische installatie en updates
 resources/lib/installer.py         NOVA-build installeren
@@ -155,6 +163,8 @@ build/ai-config.zip                idem, publiek downloadbaar
 build/aether-config.zip            idem, publiek downloadbaar
 build/nova-build.zip               volledige NOVA-build
 tools/build_ai_config.py           bouwt ai-config.zip vanuit build/ai-src/
+tools/build_ai_manifest_21.py      bouwt ai_manifest_21.json vanuit Omega addons.xml
+tools/build_skinshortcuts_legacy.py zet de menu-JSON om naar Kodi 21-formaat (.DATA.xml/.properties)
 repo/                              addons.xml + md5 + zip-bestanden
 repository.holtenbronx/            repository-add-on (1.1.2)
 docs/                              screenshots en AI Holtenbronx-achtergrond/logo
@@ -166,6 +176,7 @@ SHA256SUMS.txt                     controlegetallen van de downloads
 ```
 plugin://plugin.program.novawizard/?action=ai
 plugin://plugin.program.novawizard/?action=ai&silent=1
+plugin://plugin.program.novawizard/?action=ai&target=21&silent=1
 plugin://plugin.program.novawizard/?action=ai-fresh
 plugin://plugin.program.novawizard/?action=ai-restore
 plugin://plugin.program.novawizard/?action=install        (Aether)
@@ -182,6 +193,7 @@ GPL-3.0. Zie `LICENSE`.
 
 ## Wijzigingen
 
+- **1.6.0** – **AI Holtenbronx nu ook voor Kodi 21.2 (Omega)**: de wizard herkent automatisch Kodi 22 of 21.2 en gebruikt het juiste manifest (Piers of Omega), de juiste skin (Arctic Zephyr Martian 4.1.13 of 3.20.13), TMDb Helper 5.4.16 en een eigen Kodi 21-menuconfiguratie (Skin Shortcuts 2.x). Bevat ook alle verbeteringen uit 1.5.x (AI Holtenbronx-build, AI VPN, Xstraem, widgets).
 - **1.5.0** – nieuwe **AI Holtenbronx-build**: Arctic Zephyr (martian), 80 add-ons, Xstraem als TMDb Helper-speler, eigen menu's en widgets (Ontdek, Films, Series, Live TV, VPN, Kids, Muziek & Radio, Video, Nieuws & Docs, Weer, Add-ons, Zoeken, Instellingen), ingebouwde gratis open-source **AI VPN** (OpenVPN + VPN Gate), Open-Meteo, AI Holtenbronx-logo/achtergrond en automatische installatie/updates voor de AI-build
 - **1.4.5** - herstart na een automatische build-installatie gebeurt nu betrouwbaar: Kodi sluit af en wordt door een kleine helper opnieuw gestart, zodat de skin direct goed laadt
 - **1.4.4** – Fresh install-knop in de wizard: back-up, build schoon opnieuw plaatsen en Kodi automatisch herstarten; IPTV-account en mediabronnen blijven behouden

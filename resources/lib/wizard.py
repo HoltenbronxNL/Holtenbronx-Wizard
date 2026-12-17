@@ -18,7 +18,8 @@ TITLE = 'Holtenbronx Wizard %s' % BUILD_VERSION
 def _about():
     xbmcgui.Dialog().ok(
         TITLE,
-        'Builds: AI Holtenbronx (Arctic Zephyr Martian), Aether (Arctic Fuse 3) en %s.' % BUILD_NAME,
+        'Builds: AI Holtenbronx (Arctic Zephyr Martian, Kodi 22 én 21.2), '
+        'Aether (Arctic Fuse 3) en %s.' % BUILD_NAME,
         'Open-source wizard (GPL-3.0): installeert een Kodi-build en voert '
         'onderhoud uit. Zonder zenders of streams; die stel je zelf in.')
 
@@ -61,8 +62,9 @@ def run():
     aether_status = "bijwerken" if aether._known(aether.SKIN_ID) else "installeren"
     nova_status = "bijwerken" if installer._addon_known('skin.nova') else "installeren"
 
+    ai_variant = ai.target_label()
     items = [
-        f'AI Holtenbronx-build {ai_status} (Arctic Zephyr Martian)',
+        f'AI Holtenbronx-build {ai_status} ({ai_variant}, Arctic Zephyr Martian)',
         'AI Holtenbronx: menu en instellingen herstellen',
         'AI Holtenbronx: fresh install (schoon opnieuw)',
         f'Aether-build {aether_status} (Arctic Fuse 3)',

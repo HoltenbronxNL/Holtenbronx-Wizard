@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <addons>
-<addon id="plugin.program.novawizard" name="Holtenbronx Wizard" version="1.5.0" provider-name="HoltenbronxNL">
+<addon id="plugin.program.novawizard" name="Holtenbronx Wizard" version="1.6.0" provider-name="HoltenbronxNL">
   <requires>
     <import addon="xbmc.python" version="3.0.0"/>
   </requires>
@@ -9,8 +9,8 @@
   </extension>
   <extension point="xbmc.service" library="service.py" start="login"/>
   <extension point="xbmc.addon.metadata">
-    <summary lang="nl_NL">Installeer en beheer de AI Holtenbronx-, Aether- en NOVA-build</summary>
-    <description lang="nl_NL">Installeert de AI Holtenbronx-build (Arctic Zephyr Martian, volledig Nederlands), de Aether-build (Arctic Fuse 3) of de NOVA-build in een klik, en voert onderhoud uit.</description>
+    <summary lang="nl_NL">Installeer en beheer de AI Holtenbronx-, Aether- en NOVA-build (Kodi 22 en 21.2)</summary>
+    <description lang="nl_NL">Installeert de AI Holtenbronx-build (Arctic Zephyr Martian, volledig Nederlands, automatisch voor Kodi 22 én Kodi 21.2), de Aether-build (Arctic Fuse 3) of de NOVA-build in een klik, en voert onderhoud uit.</description>
     <summary lang="en_GB">Install and manage the AI Holtenbronx, Aether and NOVA builds</summary>
     <description lang="en_GB">Installs the AI Holtenbronx build (Arctic Zephyr Martian, Dutch), the Aether build (Arctic Fuse 3) or the NOVA build in one click, plus maintenance tools.</description>
     <platform>all</platform>
