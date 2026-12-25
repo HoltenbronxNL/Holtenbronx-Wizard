@@ -226,6 +226,14 @@ met snelkoppelingen **Holtenbronx PS4 Manager** op het bureaublad en in de
 Windows-opstartmap (start automatisch mee bij inloggen). De oude geplande taak
 blijft als reserve draaien; een bestandslock voorkomt dubbele runs.
 
+Het programma **koppelt automatisch met de PS4**: elke 5 seconden zoekt het via
+het MAC-adres (`auto_discover`/`mac`) naar de console, past het IP automatisch
+aan als DHCP een ander adres geeft en test de poorten `2121` (FTP), `12800`
+(nexHEN-pakketinstallatie) en `8084` (Payload Manager). Zodra de PS4 online
+komt, start het direct een synchronisatie en zet het openstaande pakketten in
+de installatiewachtrij. Als poort `12800` later opengaat, pakt hij die
+vanzelf op. Verbreekt de verbinding, dan blijft hij automatisch opnieuw zoeken.
+
 ## Onderhoud
 
 - **Menu en instellingen herstellen** – zet de Nederlandse indeling terug

@@ -68,6 +68,9 @@ class ManagerApp:
         self.state_path = Path(self.config["state_file"])
         self.log_path = Path(self.config["log_file"])
         self.host = str(self.config.get("host") or "").strip()
+        self.mac = str(self.config.get("mac") or "").strip()
+        self.auto_discover = bool(self.config.get("auto_discover") and self.mac)
+        self.console_online = False
         self.logger = FileLogger(self.log_path)
         self.stop_event = threading.Event()
         self.sync_requested = threading.Event()
@@ -252,14 +255,59 @@ class ManagerApp:
     def _worker_loop(self) -> None:
         next_poll = 0.0
         next_ports = 0.0
+        next_discover = 0.0
         while not self.stop_event.is_set():
             now = time.time()
+            # automatisch de PS4 zoeken via het MAC-adres (ook als het IP wijzigt)
+            if self.auto_discover and now >= next_discover:
+                try:
+                    found = up.discover_ps4_by_mac(self.mac)
+                except Exception:
+                    found = None
+                if found and found != self.host:
+                    old = self.host
+                    self.host = found
+                    self.config["host"] = found
+                    self.logger(
+                        f"PS4 automatisch gevonden via MAC {self.mac}: {found}"
+                        + (f" (was {old})" if old else "")
+                    )
+                    next_ports = 0.0
+                    self.poll_requested.set()
+                    if self._auto_sync_enabled:
+                        self.next_sync = time.time()
+                next_discover = time.time() + (5 if not self.console_online else 30)
             # poorten/console-status
             if now >= next_ports:
+                old_ports = dict(self.console_ports)
                 ports = {}
                 for port in (2121, 12800, 8084):
                     ports[port] = bool(self.host and up.tcp_port_open(self.host, port, 0.45))
                 self.console_ports = ports
+                now_online = any(ports.values())
+                if now_online and not self.console_online:
+                    ftp = "open" if ports.get(2121) else "dicht"
+                    pkg = "open" if ports.get(12800) else "dicht"
+                    self.logger(
+                        f"PS4 automatisch gekoppeld op {self.host} "
+                        f"(FTP 2121 {ftp}, nexHEN-installer 12800 {pkg})"
+                    )
+                    self.poll_requested.set()
+                    next_poll = 0.0
+                    if self._auto_sync_enabled:
+                        self.next_sync = time.time()
+                elif ports.get(12800) and not old_ports.get(12800):
+                    self.logger(f"nexHEN-pakketinstallatie gevonden op {self.host}:12800")
+                    self.poll_requested.set()
+                    next_poll = 0.0
+                elif ports.get(2121) and not old_ports.get(2121):
+                    self.logger(f"FTP-server van de PS4 gevonden op {self.host}:2121")
+                    if self._auto_sync_enabled:
+                        self.next_sync = time.time()
+                elif self.console_online and not now_online:
+                    self.logger("Verbinding met PS4 verbroken; automatisch opnieuw zoeken...")
+                    next_discover = time.time()
+                self.console_online = now_online
                 next_ports = time.time() + 5
             # periodieke of handmatige sync
             due = self._auto_sync_enabled and now >= self.next_sync
@@ -301,13 +349,13 @@ class ManagerApp:
         pkg = self.console_ports.get(12800)
         pldmgr = self.console_ports.get(8084)
         if pldmgr:
-            return f"PS5 online op {host} — Payload Manager 8084 open"
+            return f"PS5 automatisch gekoppeld op {host} — Payload Manager 8084 open"
         if ftp_ps4:
             extra = "nexHEN-installer 12800 open" if pkg else "installatiepoort 12800 dicht"
-            return f"PS4 online op {host} — FTP 2121 open · {extra}"
+            return f"PS4 automatisch gekoppeld op {host} — FTP 2121 open · {extra}"
         if pkg:
-            return f"Console op {host} — installer 12800 open, FTP 2121 dicht"
-        return f"Console offline op {host}"
+            return f"Console automatisch gekoppeld op {host} — installer 12800 open, FTP 2121 dicht"
+        return f"PS4 niet gevonden op {host} — automatisch zoeken via MAC..."
 
     def _payload_rows(self) -> list[tuple[str, str, str, str, str]]:
         state = up.load_state(self.state_path)
