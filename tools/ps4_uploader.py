@@ -56,6 +56,7 @@ DEFAULT_CONFIG = {
     "upload_timeout_seconds": 300,
     "sync_wizard": True,
     "pldmgr_port": 8084,
+    "nx_pkg_port": 12800,
     "platform": "auto",
     "platform_fallback": "ps4",
     "payloads": [],
@@ -747,6 +748,159 @@ def sync_payloads(config: dict, state: dict, logger: Logger, args: argparse.Name
     return errors
 
 
+def nx_pkg_state(host: str, port: int = 12800, timeout: float = 2.5) -> dict | None:
+    """Lees de wachtrij van de nexHEN-pakketinstallatie (PS4, poort 12800)."""
+    url = f"http://{host}:{int(port)}/state"
+    try:
+        with urllib.request.urlopen(url, timeout=timeout) as response:
+            data = json.loads(response.read().decode("utf-8", "replace"))
+            return data if isinstance(data, dict) else None
+    except (urllib.error.URLError, OSError, ValueError, socket.timeout):
+        return None
+
+
+def nx_pkg_add(host: str, target: str, port: int = 12800, timeout: float = 5.0) -> tuple[bool, str]:
+    """Zet een lokaal .pkg-pad op de PS4 in de nexHEN-installatiewachtrij."""
+    url = f"http://{host}:{int(port)}/add"
+    request = urllib.request.Request(
+        url, data=target.encode("utf-8"), method="POST",
+        headers={"Content-Type": "text/plain"},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            return True, response.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as exc:
+        body = ""
+        try:
+            body = exc.read().decode("utf-8", "replace")
+        except Exception:
+            pass
+        if "already" in body.lower() or "queued" in body.lower():
+            return True, body
+        return False, f"HTTP {exc.code}: {body[:200]}".strip()
+    except (urllib.error.URLError, OSError, socket.timeout) as exc:
+        return False, str(exc)
+
+
+def _install_target(entry: dict, config: dict) -> str:
+    target = str(entry.get("install_path") or "").strip()
+    if target:
+        return target
+    remote_dir = str(entry.get("remote_dir") or config.get("remote_dir") or "").strip()
+    upload_name = str(entry.get("upload_name") or "").strip()
+    if remote_dir and upload_name:
+        return posixpath.join(ftp_normalize_dir(remote_dir), upload_name)
+    return ""
+
+
+def poll_installs(
+    config: dict, state: dict, logger: Logger, host: str, platform: str,
+    retry_errors: bool = False,
+) -> int:
+    """Werk PS4-pakketten bij die klaarstaan op de console en installeer ze via nexHEN."""
+    payloads = config.get("payloads") or []
+    if not isinstance(payloads, list):
+        return 0
+    payload_state = state.setdefault("payloads", {})
+    errors = 0
+    nx_port = int(config.get("nx_pkg_port", 12800))
+    queue = None
+    queue_loaded = False
+    for entry in payloads:
+        if not isinstance(entry, dict) or not entry.get("install"):
+            continue
+        repo = str(entry.get("repo") or "").strip()
+        name = str(entry.get("name") or repo or "pakket")
+        platforms = entry.get("platforms")
+        if platforms:
+            if isinstance(platforms, str):
+                platforms = [platforms]
+            if platform not in [str(p).lower() for p in platforms]:
+                continue
+        key = str(entry.get("id") or f"{repo}#{entry.get('upload_name') or entry.get('method') or 'default'}")
+        pstate = payload_state.setdefault(key, {})
+        version = str(pstate.get("version") or entry.get("installed_version") or "")
+        if not version:
+            continue
+        if normalize_version(pstate.get("installed_version")) == normalize_version(version):
+            if pstate.get("install_state") not in (None, "geïnstalleerd"):
+                pstate["install_state"] = "geïnstalleerd"
+                pstate.pop("install_error", None)
+            continue
+        target = _install_target(entry, config)
+        if not target:
+            pstate["install_state"] = "fout"
+            pstate["install_error"] = "geen installatiepad bekend"
+            errors += 1
+            logger(f"Installatie {name}: geen installatiepad bekend")
+            continue
+        if not host or not tcp_port_open(host, nx_port, 1.0):
+            new_state = f"wachten op PS4 (poort {nx_port} dicht)"
+            if pstate.get("install_state") != new_state:
+                logger(f"{name}: {new_state}")
+            pstate["install_state"] = new_state
+            continue
+        if not queue_loaded:
+            queue = nx_pkg_state(host, nx_port)
+            queue_loaded = True
+        if queue is None:
+            new_state = f"wachten op PS4 (poort {nx_port})"
+            if pstate.get("install_state") != new_state:
+                logger(f"{name}: nexHEN-pakkettenlijst niet bereikbaar op {host}:{nx_port}")
+            pstate["install_state"] = new_state
+            continue
+        item = None
+        for candidate in queue.get("items") or []:
+            if isinstance(candidate, dict) and str(candidate.get("target") or "") == target:
+                item = candidate
+        previous_state = pstate.get("install_state")
+        if item:
+            qstate = str(item.get("state") or "waiting")
+            if qstate == "done":
+                pstate["installed_version"] = version
+                pstate["installed_at"] = now_iso()
+                pstate["install_state"] = "geïnstalleerd"
+                pstate.pop("install_error", None)
+                pstate.pop("install_error_version", None)
+                pstate["install_progress"] = 100
+                logger(f"{name}: geïnstalleerd op de PS4 ({version})")
+            elif qstate == "error":
+                message = str(item.get("msg") or "onbekende fout")
+                pstate["install_state"] = "fout"
+                pstate["install_error"] = message
+                pstate["install_error_version"] = version
+                if previous_state != "fout" or pstate.get("install_error") != message:
+                    logger(f"Installatie {name} mislukt: {message}")
+                errors += 1
+            else:
+                pstate["install_state"] = qstate
+                pstate["install_progress"] = item.get("pct")
+                pstate.pop("install_error", None)
+                if previous_state != qstate:
+                    logger(f"{name}: {qstate} ({item.get('pct', 0)}%)")
+            continue
+        if (
+            not retry_errors
+            and pstate.get("install_state") == "fout"
+            and pstate.get("install_error_version") == version
+        ):
+            continue
+        ok, message = nx_pkg_add(host, target, nx_port)
+        if ok:
+            pstate["install_state"] = "in wachtrij"
+            pstate["install_queued_at"] = now_iso()
+            pstate.pop("install_error", None)
+            pstate.pop("install_error_version", None)
+            logger(f"{name}: in wachtrij gezet voor installatie ({version})")
+        else:
+            pstate["install_state"] = "fout"
+            pstate["install_error"] = message
+            pstate["install_error_version"] = version
+            logger(f"Installatie {name}: {message}")
+            errors += 1
+    return errors
+
+
 def tcp_port_open(host: str, port: int, timeout: float = 1.5) -> bool:
     try:
         with socket.create_connection((host, int(port)), timeout=timeout):
@@ -844,13 +998,97 @@ def sync_wizard(config: dict, state: dict, logger: Logger, args: argparse.Namesp
         logger(f"Wizard klaar: up-to-date met {tag} ({len(unchanged)} bestanden)")
 
 
+def acquire_file_lock(state_path: Path):
+    lock_path = state_path.with_suffix(state_path.suffix + ".lock")
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    fh = None
+    try:
+        fh = lock_path.open("a+b")
+        fh.seek(0)
+        fh.write(b" ")
+        fh.flush()
+        fh.seek(0)
+        if os.name == "nt":
+            import msvcrt
+            msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return fh
+    except OSError:
+        if fh:
+            try:
+                fh.close()
+            except OSError:
+                pass
+        return None
+
+
+def release_file_lock(fh) -> None:
+    if not fh:
+        return
+    try:
+        if os.name == "nt":
+            import msvcrt
+            fh.seek(0)
+            msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+    except OSError:
+        pass
+    try:
+        fh.close()
+    except OSError:
+        pass
+
+
+def poll_installs_safe(
+    config: dict, state_path: Path, logger: Logger, host: str | None = None,
+    retry_errors: bool = False,
+) -> int:
+    """Snelle controle van de PS4-installatiewachtrij (met bestandslock)."""
+    lock = acquire_file_lock(state_path)
+    if lock is None:
+        return 0
+    try:
+        state = load_state(state_path)
+        if not host:
+            try:
+                host = resolve_host(config, logger)
+            except UploaderError as exc:
+                logger(f"Console niet gevonden: {exc}")
+                host = str(config.get("host") or "").strip()
+        platform = str(state.get("platform") or config.get("platform") or "auto").lower()
+        if platform not in ("ps4", "ps5"):
+            platform = detect_platform(config, host, logger)
+            state["platform"] = platform
+        errors = poll_installs(config, state, logger, host, platform, retry_errors=retry_errors)
+        save_state(state_path, state)
+        return errors
+    finally:
+        release_file_lock(lock)
+
+
 def sync_once(config: dict, state_path: Path, logger: Logger, args: argparse.Namespace) -> int:
+    lock = acquire_file_lock(state_path)
+    if lock is None:
+        logger("Vorige synchronisatie loopt nog; overgeslagen")
+        return 0
+    try:
+        return _sync_once_unlocked(config, state_path, logger, args)
+    finally:
+        release_file_lock(lock)
+
+
+def _sync_once_unlocked(config: dict, state_path: Path, logger: Logger, args: argparse.Namespace) -> int:
     state = load_state(state_path)
     state["last_check"] = now_iso()
     errors = 0
     first_error = None
+    host = ""
+    platform = ""
     if config.get("payloads"):
-        host = ""
         try:
             host = resolve_host(config, logger)
         except UploaderError as exc:
@@ -877,6 +1115,17 @@ def sync_once(config: dict, state_path: Path, logger: Logger, args: argparse.Nam
                 first_error = str(exc)
         if not args.dry_run:
             save_state(state_path, state)
+    if not args.dry_run and platform == "ps4":
+        install_errors = poll_installs(
+            config, state, logger, host, platform, retry_errors=bool(args.force)
+        )
+        if install_errors:
+            errors += install_errors
+            if first_error is None:
+                for info in (state.get("payloads") or {}).values():
+                    if info.get("install_error"):
+                        first_error = info["install_error"]
+                        break
     state["last_error"] = first_error
     if not args.dry_run:
         save_state(state_path, state)

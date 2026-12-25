@@ -124,7 +124,8 @@
       "upload_name": "kodi-ps4.pkg",
       "method": "ftp",
       "remote_dir": "/data/nexHEN/pkgs",
-      "installed_version": ""
+      "installed_version": "",
+      "install": true
     },
     {
       "id": "ps4-file-manager",
@@ -139,7 +140,8 @@
       "upload_name": "PS4_File_Manager.pkg",
       "method": "ftp",
       "remote_dir": "/data/nexHEN/pkgs",
-      "installed_version": ""
+      "installed_version": "",
+      "install": true
     },
     {
       "id": "overdrive-ps4",
@@ -154,10 +156,12 @@
       "upload_name": "Overdrive-Store-PS4.pkg",
       "method": "ftp",
       "remote_dir": "/data/nexHEN/pkgs",
-      "installed_version": ""
+      "installed_version": "",
+      "install": true
     }
   ],
   "state_file": ".ps4-uploader/state.json",
   "cache_dir": ".ps4-uploader/cache",
-  "log_file": ".ps4-uploader/uploader.log"
+  "log_file": ".ps4-uploader/uploader.log",
+  "nx_pkg_port": 12800
 }

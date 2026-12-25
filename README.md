@@ -171,6 +171,14 @@ startwaarde. De laatste geüploade/geziene versies en SHA256 staan in
 `.ps4-uploader/state.json`. `check` betekent: alleen melden dat er een nieuwe
 versie is, niet uploaden.
 
+**Automatisch installeren op de PS4:** zet `"install": true` bij een
+`.pkg`-payload. Zodra het pakket via FTP in `/data/nexHEN/pkgs` staat, zet de
+uploader het automatisch in de nexHEN-pakketinstallatie op poort `12800`
+(`POST http://<console-ip>:12800/add`). Is die poort dicht, dan onthoudt hij
+het pakket als *wachten op PS4* en probeert hij het opnieuw zodra nexHEN
+luistert. De status (`in wachtrij`, `installeren`, `geïnstalleerd` of `fout`)
+staat per pakket in `state.json`.
+
 **Wizard-release:** daarnaast synchroniseert de uploader de nieuwste
 GitHub-release van deze repository (alle `*.zip` plus `SHA256SUMS.txt`) naar de
 console via FTP (standaard `192.168.178.121`, poort `2121`, anoniem — zoals
@@ -200,6 +208,23 @@ powershell -ExecutionPolicy Bypass -File tools\ps4_uploader_task.ps1
 Dat maakt de Windows-taak **Holtenbronx PS4 Uploader** die elke 15 minuten
 `--once` draait (interval aanpassen met `-IntervalMinutes 30`). Verwijderen kan
 met `-Remove`. Log en status staan in `.ps4-uploader/`.
+
+**Windows-programma (GUI): `tools/ps4_manager.py`**
+
+`Holtenbronx PS4 Manager` is een venster-app die op de achtergrond automatisch
+bijwerkt: hij controleert elke 15 minuten GitHub, uploadt nieuwe Wizard- en
+PS4-homebrewbestanden via FTP en zet nieuwe pakketten automatisch in de
+nexHEN-installatiewachtrij. De installatiewachtrij wordt elke 4 seconden
+gecontroleerd, zodat een pakket ook automatisch installeert zodra poort `12800`
+open is. In het venster zie je per onderdeel de versie op de PS4, de nieuwste
+versie en de status (up-to-date, update beschikbaar, in wachtrij, geïnstalleerd
+of fout), plus het logbestand. Knoppen: **Nu controleren & bijwerken**,
+**Installaties nu proberen**, **Log openen** en **Map openen**.
+
+Op de pc staat het programma in `~\.holtenbronx-ps4-uploader\tools\ps4_manager.py`
+met snelkoppelingen **Holtenbronx PS4 Manager** op het bureaublad en in de
+Windows-opstartmap (start automatisch mee bij inloggen). De oude geplande taak
+blijft als reserve draaien; een bestandslock voorkomt dubbele runs.
 
 ## Onderhoud
 
@@ -233,6 +258,7 @@ tools/build_ai_config.py           bouwt ai-config.zip vanuit build/ai-src/
 tools/build_ai_manifest_21.py      bouwt ai_manifest_21.json vanuit Omega addons.xml
 tools/build_skinshortcuts_legacy.py zet de menu-JSON om naar Kodi 21-formaat (.DATA.xml/.properties)
 tools/ps4_uploader.py             PS4-uploader: GitHub-release naar PS4 (FTP of lokale map)
+tools/ps4_manager.py              Windows-programma: automatisch bijwerken + installeren
 ps4-uploader.json                  instellingen voor de PS4-uploader
 repo/                              addons.xml + md5 + zip-bestanden
 repository.holtenbronx/            repository-add-on (1.1.2)
