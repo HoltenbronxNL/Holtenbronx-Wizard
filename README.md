@@ -134,32 +134,51 @@ volledig opnieuw neer:
 - Nederlandse menustructuur en widgetnamen, opgeslagen in
   `build/ai-config.zip` (AI) en `build/aether-config.zip` (Aether)
 
-## PS4-uploader (GitHub → PS4)
+## PS4/PS5-uploader (GitHub → console)
 
-`tools/ps4_uploader.py` houdt een map op de PS4 automatisch gelijk aan de
-nieuwste GitHub-release van deze repository. Hij downloadt alleen de
-release-bestanden (standaard alle `*.zip` plus `SHA256SUMS.txt`), onthoudt per
-bestand de SHA256 in `.ps4-uploader/state.json` en uploadt alleen wat nieuw of
-gewijzigd is. Bij een nieuwe release worden dus alleen de nieuwe bestanden naar
-de PS4 gestuurd.
+`tools/ps4_uploader.py` houdt de homebrew op de console (PS4/PS5) én een map
+met Wizard-bestanden automatisch gelijk aan GitHub.
 
-Instellingen staan in `ps4-uploader.json`: standaard gaat het via FTP naar de
-gevonden PS4 (`192.168.178.121`, poort `2121`, anoniem — zoals GoldHEN) in de
-map `/data/Holtenbronx-Wizard`. Eigen FTP-gegevens, poort of map pas je daar
-aan. Staat de PS4 op een ander IP? Zet `auto_discover` op `true`; de uploader
-zoekt de PS4 dan via het MAC-adres (`BC:60:A7:F5:C3:5D`) in de ARP-tabel.
+**Payloads (via Payload Manager):** in `ps4-uploader.json` staat welke
+homebrew-projecten gevolgd worden. De uploader kijkt bij elke run via de
+github.com-redirect naar de nieuwste release-tag (zonder GitHub-API-limiet),
+vergelijkt die met de geïnstalleerde versie en downloadt alleen bij een update
+het juiste `.elf`/`.bin`-bestand. Daarna uploadt hij het via de HTTP-interface
+van **Payload Manager** (`http://<console-ip>:8084/manage:upload`, met
+`X-PLDMGR-Request: 1`, modus `new` of `replace`). Zo worden deze projecten
+bijgehouden:
+
+- **kstuff 14.23 (ElKerninoStuff)** — `Fenix46/kstuff-ng-14.23` → `kstuff.elf`
+- **nexHEN** — `ItsJokerZz/nexHEN` → `nexHEN-PS5.elf`
+- **Payload Manager** — `itsPLK/ps5-payload-manager` (alleen versiecontrole)
+- **ShadowMountPlus 14.23** — `Fenix46/ShadowMountPlus-14.23` → `shadowmountplus.elf`
+- **Overdrive** — `MyLuxy/overdrive` (alleen versiecontrole; werkt zelf bij)
+
+Per payload stel je in `payloads` in: `repo`, `asset_patterns`, `upload_name`,
+`method` (`pldmgr`, `check`, `ftp` of `local`) en `installed_version` als
+startwaarde. De laatste geüploade/geziene versies en SHA256 staan in
+`.ps4-uploader/state.json`. `check` betekent: alleen melden dat er een nieuwe
+versie is, niet uploaden.
+
+**Wizard-release:** daarnaast synchroniseert de uploader de nieuwste
+GitHub-release van deze repository (alle `*.zip` plus `SHA256SUMS.txt`) naar de
+console via FTP (standaard `192.168.178.121`, poort `2121`, anoniem — zoals
+GoldHEN — in `/data/Holtenbronx-Wizard`) of naar een lokale map. Alleen nieuwe
+of gewijzigde bestanden worden verstuurd. Zet `"sync_wizard": false` als je
+alleen payloads wilt bijhouden.
+
+`auto_discover` staat standaard aan: de uploader zoekt de console via het
+MAC-adres (`BC:60:A7:F5:C3:5D`) in de ARP-tabel en gebruikt anders het vaste
+`host`-adres. Eigen poorten, mappen of FTP-gegevens pas je aan in
+`ps4-uploader.json`.
 
 ```bat
-py -3 tools\ps4_uploader.py --status      REM laatst gesynchroniseerde versie zien
+py -3 tools\ps4_uploader.py --status      REM versies en laatst geüploade bestanden
 py -3 tools\ps4_uploader.py --dry-run     REM laat zien wat er zou gebeuren
-py -3 tools\ps4_uploader.py --once        REM eenmalig synchroniseren
+py -3 tools\ps4_uploader.py --once        REM eenmalig controleren en uploaden
 py -3 tools\ps4_uploader.py --watch       REM blijft draaien en controleert elke 15 minuten
-py -3 tools\ps4_uploader.py --find-ps4    REM zoek het IP van de PS4 via het MAC-adres
+py -3 tools\ps4_uploader.py --find-ps4    REM zoek het IP van de console via het MAC-adres
 ```
-
-Geen FTP op de PS4? Zet `"mode": "local"` en `"local_dir"` in de config
-(bijvoorbeeld een USB-stick of netwerkschijf); dan kopieert hij dezelfde
-bestanden naar die map.
 
 **Automatisch bijhouden op Windows:**
 

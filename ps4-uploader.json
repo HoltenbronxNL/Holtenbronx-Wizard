@@ -13,8 +13,51 @@
   "exclude_patterns": [],
   "extra_files": ["SHA256SUMS.txt"],
   "prune": false,
+  "sync_wizard": true,
+  "pldmgr_port": 8084,
   "interval_minutes": 15,
   "timeout_seconds": 30,
+  "upload_timeout_seconds": 300,
+  "payloads": [
+    {
+      "name": "kstuff 14.23 (ElKerninoStuff)",
+      "repo": "Fenix46/kstuff-ng-14.23",
+      "asset_patterns": ["kstuff.elf"],
+      "upload_name": "kstuff.elf",
+      "method": "pldmgr",
+      "installed_version": "v0.1.2"
+    },
+    {
+      "name": "nexHEN",
+      "repo": "ItsJokerZz/nexHEN",
+      "asset_patterns": ["nexHEN-PS5.elf"],
+      "upload_name": "nexHEN-PS5.elf",
+      "method": "pldmgr",
+      "installed_version": "v1.10"
+    },
+    {
+      "name": "Payload Manager",
+      "repo": "itsPLK/ps5-payload-manager",
+      "asset_patterns": ["pldmgr_v*.elf", "pldmgr*.elf"],
+      "method": "check",
+      "installed_version": "v0.6.6"
+    },
+    {
+      "name": "ShadowMountPlus 14.23",
+      "repo": "Fenix46/ShadowMountPlus-14.23",
+      "asset_patterns": ["shadowmountplus.elf"],
+      "upload_name": "shadowmountplus.elf",
+      "method": "pldmgr",
+      "installed_version": "1.7beta11-14.23.1"
+    },
+    {
+      "name": "Overdrive",
+      "repo": "MyLuxy/overdrive",
+      "asset_patterns": ["Overdrive.exfat"],
+      "method": "check",
+      "installed_version": "v1.1.9"
+    }
+  ],
   "state_file": ".ps4-uploader/state.json",
   "cache_dir": ".ps4-uploader/cache",
   "log_file": ".ps4-uploader/uploader.log"

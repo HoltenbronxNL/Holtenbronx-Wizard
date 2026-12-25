@@ -53,6 +53,10 @@ DEFAULT_CONFIG = {
     "prune": False,
     "interval_minutes": 15,
     "timeout_seconds": 30,
+    "upload_timeout_seconds": 300,
+    "sync_wizard": True,
+    "pldmgr_port": 8084,
+    "payloads": [],
     "state_file": ".ps4-uploader/state.json",
     "cache_dir": ".ps4-uploader/cache",
     "log_file": ".ps4-uploader/uploader.log",
@@ -120,8 +124,10 @@ def load_config(args: argparse.Namespace) -> tuple[dict, Path]:
         raise UploaderError('Config "mode" moet "ftp" of "local" zijn')
     try:
         config["port"] = int(config["port"])
+        config["pldmgr_port"] = int(config.get("pldmgr_port", 8084))
         config["interval_minutes"] = max(1, int(config["interval_minutes"]))
         config["timeout_seconds"] = max(1, int(config["timeout_seconds"]))
+        config["upload_timeout_seconds"] = max(1, int(config.get("upload_timeout_seconds", 300)))
     except (TypeError, ValueError) as exc:
         raise UploaderError(f"Ongeldige configuratie: {exc}") from exc
     return config, base
@@ -151,24 +157,28 @@ def discover_ps4_by_mac(mac: str) -> str | None:
     return None
 
 
+def resolve_host(config: dict, logger: Logger) -> str:
+    host = str(config.get("host") or "").strip()
+    if config.get("auto_discover") and config.get("mac"):
+        found = discover_ps4_by_mac(str(config["mac"]))
+        if found:
+            if found != host:
+                logger(f"Console gevonden via MAC {config['mac']}: {found}")
+            host = found
+        elif not host:
+            raise UploaderError(f"Console met MAC {config['mac']} niet gevonden in de ARP-tabel")
+    if not host:
+        raise UploaderError('Config "host" is leeg en auto_discover vond geen console')
+    return host
+
+
 def resolve_target(config: dict, logger: Logger) -> str:
     if config["mode"] == "local":
         local_dir = str(config.get("local_dir") or "").strip()
         if not local_dir:
             raise UploaderError('Bij "mode": "local" moet "local_dir" gevuld zijn')
         return local_dir
-    host = str(config.get("host") or "").strip()
-    if config.get("auto_discover") and config.get("mac"):
-        found = discover_ps4_by_mac(str(config["mac"]))
-        if found:
-            if found != host:
-                logger(f"PS4 gevonden via MAC {config['mac']}: {found}")
-            host = found
-        elif not host:
-            raise UploaderError(f"PS4 met MAC {config['mac']} niet gevonden in de ARP-tabel")
-    if not host:
-        raise UploaderError('Config "host" is leeg en auto_discover vond geen PS4')
-    return host
+    return resolve_host(config, logger)
 
 
 def target_id(config: dict, resolved: str) -> str:
@@ -232,6 +242,23 @@ def fetch_release(config: dict, tag: str | None) -> dict:
     if not release.get("tag_name"):
         raise UploaderError("GitHub-release bevat geen tag")
     return release
+
+
+def latest_release_tag(repo: str, timeout: int) -> str | None:
+    """Haal de tag van de nieuwste release op via de github.com-redirect (geen API-limiet)."""
+    url = f"https://github.com/{repo}/releases/latest"
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT}, method="HEAD")
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            final_url = response.geturl()
+    except urllib.error.HTTPError as exc:
+        final_url = exc.geturl() if hasattr(exc, "geturl") else ""
+        if exc.code not in (301, 302, 303, 307, 308):
+            return None
+    except (urllib.error.URLError, OSError, socket.timeout):
+        return None
+    match = re.search(r"/releases/tag/([^/?#]+)", final_url or "")
+    return urllib.parse.unquote(match.group(1)) if match else None
 
 
 def matches_patterns(name: str, patterns: list[str], excludes: list[str]) -> bool:
@@ -509,22 +536,211 @@ def local_delete_files(local_dir: str, names: list[str], logger: Logger) -> None
             logger(f"Verwijderen van {path} mislukt: {exc}")
 
 
-def sync_once(config: dict, state_path: Path, logger: Logger, args: argparse.Namespace) -> int:
-    state = load_state(state_path)
+def normalize_version(value: object) -> str:
+    return str(value or "").strip().lstrip("vV").lower()
+
+
+def select_payload_asset(release: dict, patterns: list[str]) -> dict | None:
+    assets = release.get("assets") or []
+    for pattern in patterns:
+        for asset in assets:
+            name = str(asset.get("name") or "")
+            if fnmatch.fnmatchcase(name.lower(), pattern.lower()):
+                return asset
+    return None
+
+
+def pldmgr_url(config: dict, host: str) -> str:
+    return f"http://{host}:{int(config.get('pldmgr_port', 8084))}"
+
+
+def pldmgr_request(config: dict, host: str, path: str, timeout: int, data: bytes | None = None,
+                   content_type: str | None = None) -> bytes:
+    url = pldmgr_url(config, host) + path
+    headers = {"User-Agent": USER_AGENT, "X-PLDMGR-Request": "1"}
+    if content_type:
+        headers["Content-Type"] = content_type
+    if data is not None:
+        headers["Content-Length"] = str(len(data))
+    request = urllib.request.Request(url, data=data, headers=headers, method="POST" if data is not None else "GET")
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            return response.read()
+    except urllib.error.HTTPError as exc:
+        detail = ""
+        try:
+            detail = exc.read().decode("utf-8", "replace").strip()[:200]
+        except Exception:
+            pass
+        raise UploaderError(
+            f"Payload Manager gaf HTTP {exc.code} op {path}: {detail or exc.reason}"
+        ) from exc
+    except (urllib.error.URLError, OSError, socket.timeout) as exc:
+        port = config.get("pldmgr_port", 8084)
+        reason = getattr(exc, "reason", exc)
+        raise UploaderError(
+            f"Payload Manager niet bereikbaar op {host}:{port} ({reason}). "
+            f"Zet de console aan en start Payload Manager (webinterface op poort {port})."
+        ) from exc
+
+
+def pldmgr_upload(config: dict, host: str, filename: str, path: Path, logger: Logger) -> None:
+    if not host:
+        raise UploaderError("Geen host bekend voor Payload Manager")
+    timeout = config["timeout_seconds"]
+    existing = False
+    try:
+        raw = pldmgr_request(
+            config,
+            host,
+            f"/manage:check?filename={urllib.parse.quote(filename, safe='')}",
+            timeout,
+        )
+        try:
+            info = json.loads(raw.decode("utf-8", "replace"))
+            existing = bool(info.get("existing") or info.get("file_exists") or info.get("folder_exists"))
+        except ValueError:
+            existing = False
+    except UploaderError:
+        raise
+    mode = "replace" if existing else "new"
+    data = path.read_bytes()
+    logger(f"Uploaden naar Payload Manager: {filename} ({len(data) / 1024:.1f} KB, modus {mode})")
+    raw = pldmgr_request(
+        config,
+        host,
+        f"/manage:upload?filename={urllib.parse.quote(filename, safe='')}&mode={mode}",
+        max(config.get("upload_timeout_seconds", 300), timeout),
+        data=data,
+        content_type="application/octet-stream",
+    )
+    body = raw.decode("utf-8", "replace").strip()
+    if body and body.upper() != "OK":
+        raise UploaderError(f"Payload Manager weigerde upload van {filename}: {body[:200]}")
+
+
+def sync_payloads(config: dict, state: dict, logger: Logger, args: argparse.Namespace, host: str) -> int:
+    payloads = config.get("payloads") or []
+    if not isinstance(payloads, list) or not payloads:
+        return 0
+    payload_state = state.setdefault("payloads", {})
+    errors = 0
+    for entry in payloads:
+        if not isinstance(entry, dict):
+            continue
+        repo = str(entry.get("repo") or "").strip()
+        name = str(entry.get("name") or repo or "payload")
+        if not repo:
+            logger(f"Payload {name}: geen repo ingesteld")
+            errors += 1
+            continue
+        key = repo
+        pstate = payload_state.setdefault(key, {})
+        if "version" not in pstate:
+            pstate["version"] = str(entry.get("installed_version") or "")
+        pstate["name"] = name
+        pstate["repo"] = repo
+        pstate["method"] = str(entry.get("method") or "pldmgr").lower()
+        try:
+            current = str(pstate.get("version") or "")
+            if not args.force:
+                head_tag = latest_release_tag(repo, config["timeout_seconds"])
+                if head_tag and normalize_version(head_tag) == normalize_version(current):
+                    pstate["latest_version"] = head_tag
+                    pstate["update_available"] = False
+                    pstate.pop("last_error", None)
+                    logger(f"{name}: up-to-date ({head_tag})")
+                    continue
+            release = fetch_release(
+                {"repo": repo, "timeout_seconds": config["timeout_seconds"]}, None
+            )
+            tag = str(release.get("tag_name") or "")
+            current = str(pstate.get("version") or "")
+            pstate["latest_version"] = tag
+            if normalize_version(tag) == normalize_version(current) and not args.force:
+                pstate["update_available"] = False
+                pstate.pop("last_error", None)
+                logger(f"{name}: up-to-date ({tag})")
+                continue
+            patterns = [str(p) for p in (entry.get("asset_patterns") or [])]
+            patterns = [p for p in patterns if p]
+            asset = select_payload_asset(release, patterns) if patterns else None
+            if not asset:
+                wanted = ", ".join(patterns) or "(geen patroon)"
+                raise UploaderError(f"geen passend bestand in release {tag} (gezocht: {wanted})")
+            asset_name = str(asset.get("name") or "")
+            method = pstate["method"]
+            if method == "check":
+                pstate["update_available"] = True
+                pstate["available_asset"] = asset_name
+                pstate.pop("last_error", None)
+                logger(
+                    f"{name}: nieuwe versie {tag} beschikbaar (nu {current or '?'}); "
+                    f"bestand {asset_name} — niet automatisch geupload (methode check)"
+                )
+                continue
+            if args.dry_run:
+                upload_name = str(entry.get("upload_name") or asset_name)
+                logger(f"{name}: zou uploaden {tag} -> {upload_name} ({method})")
+                pstate["update_available"] = True
+                continue
+            safe_repo = re.sub(r"[^A-Za-z0-9._-]", "_", repo)
+            safe_tag = re.sub(r"[^A-Za-z0-9._-]", "_", tag)
+            cache_file = Path(config["cache_dir"]) / "payloads" / safe_repo / safe_tag / asset_name
+            expected_digest = asset.get("digest")
+            reusable = cache_file.exists() and not args.refresh
+            if reusable and asset.get("size") is not None and cache_file.stat().st_size != int(asset["size"]):
+                reusable = False
+            if reusable and expected_digest:
+                reusable = sha256_file(cache_file) == str(expected_digest).split(":", 1)[-1].lower()
+            if not reusable:
+                download_file(
+                    str(asset["browser_download_url"]), cache_file,
+                    config["timeout_seconds"], expected_digest,
+                )
+            digest = sha256_file(cache_file)
+            upload_name = str(entry.get("upload_name") or asset_name)
+            if method == "pldmgr":
+                pldmgr_upload(config, host, upload_name, cache_file, logger)
+            elif method == "ftp":
+                item = {"name": upload_name, "path": cache_file, "sha256": digest,
+                        "size": cache_file.stat().st_size, "source": asset_name}
+                ftp_upload_files(config, host, [item], logger)
+            elif method == "local":
+                local_dir = str(config.get("local_dir") or "").strip()
+                if not local_dir:
+                    raise UploaderError('Geen "local_dir" ingesteld voor methode local')
+                item = {"name": upload_name, "path": cache_file, "sha256": digest,
+                        "size": cache_file.stat().st_size, "source": asset_name}
+                local_upload_files(local_dir, [item], logger)
+            else:
+                raise UploaderError(f'onbekende methode "{method}"')
+            pstate["version"] = tag
+            pstate["sha256"] = digest
+            pstate["asset"] = asset_name
+            pstate["uploaded_at"] = now_iso()
+            pstate["update_available"] = False
+            pstate.pop("last_error", None)
+            logger(f"{name}: bijgewerkt naar {tag} ({upload_name})")
+        except UploaderError as exc:
+            pstate["last_error"] = str(exc)
+            latest = str(pstate.get("latest_version") or "")
+            if latest and normalize_version(latest) != normalize_version(str(pstate.get("version") or "")):
+                pstate["update_available"] = True
+            logger(f"Fout bij {name}: {exc}")
+            errors += 1
+    return errors
+
+
+def sync_wizard(config: dict, state: dict, logger: Logger, args: argparse.Namespace) -> None:
     resolved = resolve_target(config, logger)
     tid = target_id(config, resolved)
     target_state = state["targets"].setdefault(tid, {"files": {}})
     target_state.setdefault("files", {})
-
     release = fetch_release(config, args.tag)
     tag = release["tag_name"]
-    state["last_check"] = now_iso()
     state["latest_tag"] = tag
     state["repo"] = config["repo"]
-
-    if not args.dry_run:
-        save_state(state_path, state)
-
     logger(
         f"GitHub-release: {tag} ({len(release.get('assets', []))} assets) -> {target_label(config, resolved)}"
     )
@@ -543,14 +759,12 @@ def sync_once(config: dict, state_path: Path, logger: Logger, args: argparse.Nam
             to_upload.append(item)
         else:
             unchanged.append(item)
-
     if args.dry_run:
         for item in unchanged:
             logger(f"Actueel: {item['name']}")
         for item in to_upload:
             logger(f"Zou uploaden: {item['name']} ({item['size']} bytes)")
-        return 0
-
+        return
     if to_upload:
         if config["mode"] == "local":
             local_upload_files(resolved, to_upload, logger)
@@ -567,11 +781,10 @@ def sync_once(config: dict, state_path: Path, logger: Logger, args: argparse.Nam
             }
         target_state["last_sync"] = uploaded_at
     else:
-        logger("Alles al up-to-date")
-
+        logger("Wizard-bestanden al up-to-date")
     current_names = {item["name"] for item in items}
     stale = sorted(set(target_state["files"].keys()) - current_names)
-    if config.get("prune") and stale and not args.dry_run:
+    if config.get("prune") and stale:
         if config["mode"] == "local":
             local_delete_files(resolved, stale, logger)
         else:
@@ -579,40 +792,83 @@ def sync_once(config: dict, state_path: Path, logger: Logger, args: argparse.Nam
         for name in stale:
             target_state["files"].pop(name, None)
     elif stale:
-        logger(f"Oudere bestanden blijven staan op PS4: {', '.join(stale)}")
-
+        logger(f"Oudere bestanden blijven staan op de console: {', '.join(stale)}")
     all_current = all(item["name"] in target_state["files"] for item in items)
     if all_current:
         target_state["synced_tag"] = tag
     target_state["last_check"] = now_iso()
     target_state["target"] = target_label(config, resolved)
-    state["last_error"] = None
-    save_state(state_path, state)
-
     if to_upload:
         logger(
-            f"Klaar: {len(to_upload)} bestand(en) bijgewerkt naar {tag}, "
+            f"Wizard klaar: {len(to_upload)} bestand(en) bijgewerkt naar {tag}, "
             f"{len(unchanged)} al actueel"
         )
     else:
-        logger(f"Klaar: PS4 is up-to-date met {tag} ({len(unchanged)} bestanden)")
-    return 0
+        logger(f"Wizard klaar: up-to-date met {tag} ({len(unchanged)} bestanden)")
+
+
+def sync_once(config: dict, state_path: Path, logger: Logger, args: argparse.Namespace) -> int:
+    state = load_state(state_path)
+    state["last_check"] = now_iso()
+    errors = 0
+    first_error = None
+    if config.get("payloads"):
+        host = ""
+        try:
+            host = resolve_host(config, logger)
+        except UploaderError as exc:
+            logger(f"Console niet gevonden: {exc}")
+            host = str(config.get("host") or "").strip()
+        payload_errors = sync_payloads(config, state, logger, args, host)
+        errors += payload_errors
+        if payload_errors:
+            for info in (state.get("payloads") or {}).values():
+                if info.get("last_error"):
+                    first_error = info["last_error"]
+                    break
+        if not args.dry_run:
+            save_state(state_path, state)
+    if config.get("sync_wizard", True):
+        try:
+            sync_wizard(config, state, logger, args)
+        except UploaderError as exc:
+            logger(f"Wizard-sync fout: {exc}")
+            errors += 1
+            if first_error is None:
+                first_error = str(exc)
+        if not args.dry_run:
+            save_state(state_path, state)
+    state["last_error"] = first_error
+    if not args.dry_run:
+        save_state(state_path, state)
+    return 1 if errors else 0
 
 
 def print_status(config: dict, state_path: Path) -> int:
     state = load_state(state_path)
     print(f"Repo: {config['repo']}")
-    print(f"Modus: {config['mode']} -> {target_label(config, str(config.get('local_dir') if config['mode'] == 'local' else config.get('host')))}")
+    host_display = config.get('local_dir') if config['mode'] == 'local' else config.get('host')
+    print(f"Wizard-modus: {config['mode']} -> {target_label(config, str(host_display))}")
     print(f"Laatste controle: {state.get('last_check', '-')}")
-    print(f"Nieuwste geziene release: {state.get('latest_tag', '-')}")
+    print(f"Nieuwste geziene Wizard-release: {state.get('latest_tag', '-')}")
     print(f"Laatste fout: {state.get('last_error') or '-'}")
+    payloads = state.get("payloads") or {}
+    if payloads:
+        print("Payloads op de console:")
+        for key, info in payloads.items():
+            current = info.get("version") or "?"
+            latest = info.get("latest_version") or "?"
+            flag = " -> update beschikbaar" if info.get("update_available") else ""
+            print(f"  - {info.get('name') or key}: {current} (nieuwste {latest}){flag}")
+            if info.get("last_error"):
+                print(f"      fout: {info['last_error']}")
     targets = state.get("targets") or {}
-    if not targets:
+    if not targets and not payloads:
         print("Nog geen uploads uitgevoerd.")
         return 0
     for tid, data in targets.items():
         files = data.get("files") or {}
-        print(f"Doel: {data.get('target', tid)}")
+        print(f"Wizard-doel: {data.get('target', tid)}")
         print(f"  In sync met: {data.get('synced_tag', '-')}")
         print(f"  Laatste upload: {data.get('last_sync', '-')}")
         print(f"  Bestanden: {len(files)}")
@@ -624,7 +880,7 @@ def print_status(config: dict, state_path: Path) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Houdt een PS4-map in sync met de nieuwste GitHub-release van de Holtenbronx Wizard."
+        description="PS4/PS5-uploader: houdt console-payloads en Wizard-release in sync met GitHub."
     )
     parser.add_argument("--config", help="Pad naar ps4-uploader.json")
     parser.add_argument("--once", action="store_true", help="Eenmalig synchroniseren (standaard)")
@@ -635,11 +891,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--tag", help="Gebruik een specifieke release-tag in plaats van de nieuwste")
     parser.add_argument("--status", action="store_true", help="Toon de laatste synchronisatiestatus")
     parser.add_argument("--mode", choices=["ftp", "local"], help="Overschrijf de modus uit de config")
-    parser.add_argument("--host", help="PS4 IP-adres (FTP)")
+    parser.add_argument("--host", help="IP-adres van de console (Payload Manager/FTP)")
     parser.add_argument("--port", type=int, help="FTP-poort (standaard 2121)")
     parser.add_argument("--remote-dir", help="Map op de PS4")
     parser.add_argument("--local-dir", help="Lokale doelmap (bij modus local)")
-    parser.add_argument("--find-ps4", action="store_true", help="Zoek de PS4 via het MAC-adres en toon het IP")
+    parser.add_argument("--find-ps4", action="store_true", help="Zoek de console via het MAC-adres en toon het IP")
     return parser
 
 
@@ -653,7 +909,7 @@ def main(argv: list[str] | None = None) -> int:
             if found:
                 print(found)
                 return 0
-            print("PS4 niet gevonden in de ARP-tabel. Zorg dat de PS4 aan staat en recent pingde.")
+            print("Console niet gevonden in de ARP-tabel. Zorg dat hij aan staat en recent pingde.")
             return 1
         if args.status:
             return print_status(config, state_path)
