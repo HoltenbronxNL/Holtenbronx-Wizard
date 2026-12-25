@@ -139,20 +139,28 @@ volledig opnieuw neer:
 `tools/ps4_uploader.py` houdt de homebrew op de console (PS4/PS5) én een map
 met Wizard-bestanden automatisch gelijk aan GitHub.
 
-**Payloads (via Payload Manager):** in `ps4-uploader.json` staat welke
+**Payloads (PS5 via Payload Manager, PS4 via FTP):** in `ps4-uploader.json` staat welke
 homebrew-projecten gevolgd worden. De uploader kijkt bij elke run via de
 github.com-redirect naar de nieuwste release-tag (zonder GitHub-API-limiet),
 vergelijkt die met de geïnstalleerde versie en downloadt alleen bij een update
-het juiste `.elf`/`.bin`-bestand. Daarna uploadt hij het via de HTTP-interface
-van **Payload Manager** (`http://<console-ip>:8084/manage:upload`, met
-`X-PLDMGR-Request: 1`, modus `new` of `replace`). Zo worden deze projecten
-bijgehouden:
+het juiste `.elf`/`.bin`-bestand. Op PS5 uploadt hij het via de HTTP-interface van **Payload Manager**
+(`http://<console-ip>:8084/manage:upload`, met `X-PLDMGR-Request: 1`, modus
+`new` of `replace`); op PS4 via de FTP-server van GoldHEN/nexHEN (poort `2121`).
+Zo worden deze projecten bijgehouden:
 
-- **kstuff 14.23 (ElKerninoStuff)** — `Fenix46/kstuff-ng-14.23` → `kstuff.elf`
-- **nexHEN** — `ItsJokerZz/nexHEN` → `nexHEN-PS5.elf`
-- **Payload Manager** — `itsPLK/ps5-payload-manager` (alleen versiecontrole)
-- **ShadowMountPlus 14.23** — `Fenix46/ShadowMountPlus-14.23` → `shadowmountplus.elf`
-- **Overdrive** — `MyLuxy/overdrive` (alleen versiecontrole; werkt zelf bij)
+- **nexHEN (PS4)** — `ItsJokerZz/nexHEN` → `nexHEN-PS4.elf`, via FTP naar `/data/nexHEN/payloads`
+- **kstuff 14.23 (ElKerninoStuff)** — `Fenix46/kstuff-ng-14.23` → `kstuff.elf` (PS5)
+- **nexHEN (PS5)** — `ItsJokerZz/nexHEN` → `nexHEN-PS5.elf` (PS5)
+- **Payload Manager** — `itsPLK/ps5-payload-manager` (alleen versiecontrole, PS5)
+- **ShadowMountPlus 14.23** — `Fenix46/ShadowMountPlus-14.23` → `shadowmountplus.elf` (PS5)
+- **Overdrive** — `MyLuxy/overdrive` (alleen versiecontrole; werkt zelf bij, PS5)
+
+`platform` staat standaard op `auto`: de uploader kiest PS5 als Payload Manager
+op poort `8084` open is, anders PS4 (FTP op poort `2121`, zoals GoldHEN/nexHEN).
+Je kunt dit forceren met `"platform": "ps4"` of `"ps5"`. Per payload filter je
+met `"platforms": ["ps4"]` of `["ps5"]`; met `"id"` houd je staten gescheiden
+als hetzelfde project voor beide platforms gebruikt wordt. Bij methode `ftp`
+kan een payload een eigen `remote_dir` krijgen (zoals `/data/nexHEN/payloads`).
 
 Per payload stel je in `payloads` in: `repo`, `asset_patterns`, `upload_name`,
 `method` (`pldmgr`, `check`, `ftp` of `local`) en `installed_version` als

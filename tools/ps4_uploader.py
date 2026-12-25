@@ -56,6 +56,8 @@ DEFAULT_CONFIG = {
     "upload_timeout_seconds": 300,
     "sync_wizard": True,
     "pldmgr_port": 8084,
+    "platform": "auto",
+    "platform_fallback": "ps4",
     "payloads": [],
     "state_file": ".ps4-uploader/state.json",
     "cache_dir": ".ps4-uploader/cache",
@@ -111,7 +113,7 @@ def load_config(args: argparse.Namespace) -> tuple[dict, Path]:
             raise UploaderError(f"Config {config_path} moet een JSON-object zijn")
         config.update(loaded)
     base = config_path.parent if config_path.exists() else REPO_ROOT
-    for key in ("mode", "host", "port", "remote_dir", "local_dir"):
+    for key in ("mode", "host", "port", "remote_dir", "local_dir", "platform"):
         value = getattr(args, key, None)
         if value is not None:
             config[key] = value
@@ -236,28 +238,28 @@ def fetch_release(config: dict, tag: str | None) -> dict:
     timeout = config["timeout_seconds"]
     if tag:
         url = f"{GITHUB_API}/repos/{repo}/releases/tags/{urllib.parse.quote(tag, safe='')}"
+        release = http_json(url, timeout)
     else:
-        url = f"{GITHUB_API}/repos/{repo}/releases/latest"
-    release = http_json(url, timeout)
-    if not release.get("tag_name"):
+        url = f"{GITHUB_API}/repos/{repo}/releases?per_page=1"
+        releases = http_json(url, timeout)
+        if not isinstance(releases, list) or not releases:
+            raise UploaderError("Geen GitHub-releases gevonden")
+        release = releases[0]
+    if not isinstance(release, dict) or not release.get("tag_name"):
         raise UploaderError("GitHub-release bevat geen tag")
     return release
 
 
 def latest_release_tag(repo: str, timeout: int) -> str | None:
-    """Haal de tag van de nieuwste release op via de github.com-redirect (geen API-limiet)."""
-    url = f"https://github.com/{repo}/releases/latest"
-    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT}, method="HEAD")
+    """Haal de nieuwste release-tag op via de releases-atomfeed (geen API-limiet, incl. prereleases)."""
+    url = f"https://github.com/{repo}/releases.atom"
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
-            final_url = response.geturl()
-    except urllib.error.HTTPError as exc:
-        final_url = exc.geturl() if hasattr(exc, "geturl") else ""
-        if exc.code not in (301, 302, 303, 307, 308):
-            return None
-    except (urllib.error.URLError, OSError, socket.timeout):
+            text = response.read().decode("utf-8", "replace")
+    except (urllib.error.HTTPError, urllib.error.URLError, OSError, socket.timeout):
         return None
-    match = re.search(r"/releases/tag/([^/?#]+)", final_url or "")
+    match = re.search(r"/releases/tag/([^\"?#<]+)", text)
     return urllib.parse.unquote(match.group(1)) if match else None
 
 
@@ -430,9 +432,10 @@ def ftp_cd_or_make(ftp: ftplib.FTP, remote_dir: str) -> None:
 
 
 def ftp_upload_files(
-    config: dict, resolved: str, files: list[dict], logger: Logger
+    config: dict, resolved: str, files: list[dict], logger: Logger,
+    remote_dir: str | None = None,
 ) -> None:
-    remote_dir = ftp_normalize_dir(config["remote_dir"])
+    remote_dir = ftp_normalize_dir(remote_dir or config["remote_dir"])
     host = resolved
     port = config["port"]
     timeout = config["timeout_seconds"]
@@ -619,7 +622,7 @@ def pldmgr_upload(config: dict, host: str, filename: str, path: Path, logger: Lo
         raise UploaderError(f"Payload Manager weigerde upload van {filename}: {body[:200]}")
 
 
-def sync_payloads(config: dict, state: dict, logger: Logger, args: argparse.Namespace, host: str) -> int:
+def sync_payloads(config: dict, state: dict, logger: Logger, args: argparse.Namespace, host: str, platform: str) -> int:
     payloads = config.get("payloads") or []
     if not isinstance(payloads, list) or not payloads:
         return 0
@@ -634,7 +637,13 @@ def sync_payloads(config: dict, state: dict, logger: Logger, args: argparse.Name
             logger(f"Payload {name}: geen repo ingesteld")
             errors += 1
             continue
-        key = repo
+        platforms = entry.get("platforms")
+        if platforms:
+            if isinstance(platforms, str):
+                platforms = [platforms]
+            if platform not in [str(p).lower() for p in platforms]:
+                continue
+        key = str(entry.get("id") or f"{repo}#{entry.get('upload_name') or entry.get('method') or 'default'}")
         pstate = payload_state.setdefault(key, {})
         if "version" not in pstate:
             pstate["version"] = str(entry.get("installed_version") or "")
@@ -705,7 +714,7 @@ def sync_payloads(config: dict, state: dict, logger: Logger, args: argparse.Name
             elif method == "ftp":
                 item = {"name": upload_name, "path": cache_file, "sha256": digest,
                         "size": cache_file.stat().st_size, "source": asset_name}
-                ftp_upload_files(config, host, [item], logger)
+                ftp_upload_files(config, host, [item], logger, entry.get("remote_dir"))
             elif method == "local":
                 local_dir = str(config.get("local_dir") or "").strip()
                 if not local_dir:
@@ -730,6 +739,28 @@ def sync_payloads(config: dict, state: dict, logger: Logger, args: argparse.Name
             logger(f"Fout bij {name}: {exc}")
             errors += 1
     return errors
+
+
+def tcp_port_open(host: str, port: int, timeout: float = 1.5) -> bool:
+    try:
+        with socket.create_connection((host, int(port)), timeout=timeout):
+            return True
+    except OSError:
+        return False
+
+
+def detect_platform(config: dict, host: str, logger: Logger) -> str:
+    platform = str(config.get("platform") or "auto").lower()
+    if platform in ("ps4", "ps5"):
+        return platform
+    if host and tcp_port_open(host, int(config.get("pldmgr_port", 8084))):
+        logger("Console gedetecteerd: PS5 (Payload Manager op poort 8084)")
+        return "ps5"
+    if host and tcp_port_open(host, int(config["port"])):
+        logger(f"Console gedetecteerd: PS4 (FTP op poort {config['port']})")
+        return "ps4"
+    fallback = str(config.get("platform_fallback") or "ps4").lower()
+    return fallback if fallback in ("ps4", "ps5") else "ps5"
 
 
 def sync_wizard(config: dict, state: dict, logger: Logger, args: argparse.Namespace) -> None:
@@ -819,7 +850,9 @@ def sync_once(config: dict, state_path: Path, logger: Logger, args: argparse.Nam
         except UploaderError as exc:
             logger(f"Console niet gevonden: {exc}")
             host = str(config.get("host") or "").strip()
-        payload_errors = sync_payloads(config, state, logger, args, host)
+        platform = detect_platform(config, host, logger)
+        state["platform"] = platform
+        payload_errors = sync_payloads(config, state, logger, args, host, platform)
         errors += payload_errors
         if payload_errors:
             for info in (state.get("payloads") or {}).values():
@@ -891,6 +924,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--tag", help="Gebruik een specifieke release-tag in plaats van de nieuwste")
     parser.add_argument("--status", action="store_true", help="Toon de laatste synchronisatiestatus")
     parser.add_argument("--mode", choices=["ftp", "local"], help="Overschrijf de modus uit de config")
+    parser.add_argument("--platform", choices=["auto", "ps4", "ps5"], help="Consoleplatform (standaard auto)")
     parser.add_argument("--host", help="IP-adres van de console (Payload Manager/FTP)")
     parser.add_argument("--port", type=int, help="FTP-poort (standaard 2121)")
     parser.add_argument("--remote-dir", help="Map op de PS4")

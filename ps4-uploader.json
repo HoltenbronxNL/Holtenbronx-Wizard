@@ -15,12 +15,27 @@
   "prune": false,
   "sync_wizard": true,
   "pldmgr_port": 8084,
+  "platform": "auto",
+  "platform_fallback": "ps4",
   "interval_minutes": 15,
   "timeout_seconds": 30,
   "upload_timeout_seconds": 300,
   "payloads": [
     {
+      "id": "nexhen-ps4",
+      "name": "nexHEN (PS4)",
+      "platforms": ["ps4"],
+      "repo": "ItsJokerZz/nexHEN",
+      "asset_patterns": ["nexHEN-PS4.elf", "nexHEN-PS4.bin"],
+      "upload_name": "nexHEN-PS4.elf",
+      "method": "ftp",
+      "remote_dir": "/data/nexHEN/payloads",
+      "installed_version": "v1.10"
+    },
+    {
+      "id": "kstuff-14.23",
       "name": "kstuff 14.23 (ElKerninoStuff)",
+      "platforms": ["ps5"],
       "repo": "Fenix46/kstuff-ng-14.23",
       "asset_patterns": ["kstuff.elf"],
       "upload_name": "kstuff.elf",
@@ -28,7 +43,9 @@
       "installed_version": "v0.1.2"
     },
     {
-      "name": "nexHEN",
+      "id": "nexhen-ps5",
+      "name": "nexHEN (PS5)",
+      "platforms": ["ps5"],
       "repo": "ItsJokerZz/nexHEN",
       "asset_patterns": ["nexHEN-PS5.elf"],
       "upload_name": "nexHEN-PS5.elf",
@@ -36,14 +53,18 @@
       "installed_version": "v1.10"
     },
     {
+      "id": "payload-manager",
       "name": "Payload Manager",
+      "platforms": ["ps5"],
       "repo": "itsPLK/ps5-payload-manager",
       "asset_patterns": ["pldmgr_v*.elf", "pldmgr*.elf"],
       "method": "check",
       "installed_version": "v0.6.6"
     },
     {
+      "id": "shadowmountplus-14.23",
       "name": "ShadowMountPlus 14.23",
+      "platforms": ["ps5"],
       "repo": "Fenix46/ShadowMountPlus-14.23",
       "asset_patterns": ["shadowmountplus.elf"],
       "upload_name": "shadowmountplus.elf",
@@ -51,7 +72,9 @@
       "installed_version": "1.7beta11-14.23.1"
     },
     {
+      "id": "overdrive-ps5",
       "name": "Overdrive",
+      "platforms": ["ps5"],
       "repo": "MyLuxy/overdrive",
       "asset_patterns": ["Overdrive.exfat"],
       "method": "check",
