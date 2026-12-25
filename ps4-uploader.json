@@ -1,0 +1,21 @@
+{
+  "repo": "HoltenbronxNL/Holtenbronx-Wizard",
+  "mode": "ftp",
+  "host": "192.168.178.121",
+  "port": 2121,
+  "username": "anonymous",
+  "password": "",
+  "remote_dir": "/data/Holtenbronx-Wizard",
+  "local_dir": "",
+  "auto_discover": true,
+  "mac": "BC:60:A7:F5:C3:5D",
+  "asset_patterns": ["*.zip"],
+  "exclude_patterns": [],
+  "extra_files": ["SHA256SUMS.txt"],
+  "prune": false,
+  "interval_minutes": 15,
+  "timeout_seconds": 30,
+  "state_file": ".ps4-uploader/state.json",
+  "cache_dir": ".ps4-uploader/cache",
+  "log_file": ".ps4-uploader/uploader.log"
+}

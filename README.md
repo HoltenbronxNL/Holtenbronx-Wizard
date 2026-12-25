@@ -134,6 +134,43 @@ volledig opnieuw neer:
 - Nederlandse menustructuur en widgetnamen, opgeslagen in
   `build/ai-config.zip` (AI) en `build/aether-config.zip` (Aether)
 
+## PS4-uploader (GitHub → PS4)
+
+`tools/ps4_uploader.py` houdt een map op de PS4 automatisch gelijk aan de
+nieuwste GitHub-release van deze repository. Hij downloadt alleen de
+release-bestanden (standaard alle `*.zip` plus `SHA256SUMS.txt`), onthoudt per
+bestand de SHA256 in `.ps4-uploader/state.json` en uploadt alleen wat nieuw of
+gewijzigd is. Bij een nieuwe release worden dus alleen de nieuwe bestanden naar
+de PS4 gestuurd.
+
+Instellingen staan in `ps4-uploader.json`: standaard gaat het via FTP naar de
+gevonden PS4 (`192.168.178.121`, poort `2121`, anoniem — zoals GoldHEN) in de
+map `/data/Holtenbronx-Wizard`. Eigen FTP-gegevens, poort of map pas je daar
+aan. Staat de PS4 op een ander IP? Zet `auto_discover` op `true`; de uploader
+zoekt de PS4 dan via het MAC-adres (`BC:60:A7:F5:C3:5D`) in de ARP-tabel.
+
+```bat
+py -3 tools\ps4_uploader.py --status      REM laatst gesynchroniseerde versie zien
+py -3 tools\ps4_uploader.py --dry-run     REM laat zien wat er zou gebeuren
+py -3 tools\ps4_uploader.py --once        REM eenmalig synchroniseren
+py -3 tools\ps4_uploader.py --watch       REM blijft draaien en controleert elke 15 minuten
+py -3 tools\ps4_uploader.py --find-ps4    REM zoek het IP van de PS4 via het MAC-adres
+```
+
+Geen FTP op de PS4? Zet `"mode": "local"` en `"local_dir"` in de config
+(bijvoorbeeld een USB-stick of netwerkschijf); dan kopieert hij dezelfde
+bestanden naar die map.
+
+**Automatisch bijhouden op Windows:**
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\ps4_uploader_task.ps1
+```
+
+Dat maakt de Windows-taak **Holtenbronx PS4 Uploader** die elke 15 minuten
+`--once` draait (interval aanpassen met `-IntervalMinutes 30`). Verwijderen kan
+met `-Remove`. Log en status staan in `.ps4-uploader/`.
+
 ## Onderhoud
 
 - **Menu en instellingen herstellen** – zet de Nederlandse indeling terug
@@ -165,6 +202,8 @@ build/nova-build.zip               volledige NOVA-build
 tools/build_ai_config.py           bouwt ai-config.zip vanuit build/ai-src/
 tools/build_ai_manifest_21.py      bouwt ai_manifest_21.json vanuit Omega addons.xml
 tools/build_skinshortcuts_legacy.py zet de menu-JSON om naar Kodi 21-formaat (.DATA.xml/.properties)
+tools/ps4_uploader.py             PS4-uploader: GitHub-release naar PS4 (FTP of lokale map)
+ps4-uploader.json                  instellingen voor de PS4-uploader
 repo/                              addons.xml + md5 + zip-bestanden
 repository.holtenbronx/            repository-add-on (1.1.2)
 docs/                              screenshots en AI Holtenbronx-achtergrond/logo
