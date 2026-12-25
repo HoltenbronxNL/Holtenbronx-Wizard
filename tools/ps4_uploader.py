@@ -693,6 +693,12 @@ def sync_payloads(config: dict, state: dict, logger: Logger, args: argparse.Name
                 logger(f"{name}: zou uploaden {tag} -> {upload_name} ({method})")
                 pstate["update_available"] = True
                 continue
+            if method == "pldmgr" and host and not tcp_port_open(host, int(config.get("pldmgr_port", 8084))):
+                raise UploaderError(
+                    f"Payload Manager niet bereikbaar op {host}:{config.get('pldmgr_port', 8084)}"
+                )
+            if method == "ftp" and host and not tcp_port_open(host, int(config["port"])):
+                raise UploaderError(f"FTP niet bereikbaar op {host}:{config['port']}")
             safe_repo = re.sub(r"[^A-Za-z0-9._-]", "_", repo)
             safe_tag = re.sub(r"[^A-Za-z0-9._-]", "_", tag)
             cache_file = Path(config["cache_dir"]) / "payloads" / safe_repo / safe_tag / asset_name

@@ -9,9 +9,13 @@
   "local_dir": "",
   "auto_discover": true,
   "mac": "BC:60:A7:F5:C3:5D",
-  "asset_patterns": ["*.zip"],
+  "asset_patterns": [
+    "*.zip"
+  ],
   "exclude_patterns": [],
-  "extra_files": ["SHA256SUMS.txt"],
+  "extra_files": [
+    "SHA256SUMS.txt"
+  ],
   "prune": false,
   "sync_wizard": true,
   "pldmgr_port": 8084,
@@ -24,9 +28,14 @@
     {
       "id": "nexhen-ps4",
       "name": "nexHEN (PS4)",
-      "platforms": ["ps4"],
+      "platforms": [
+        "ps4"
+      ],
       "repo": "ItsJokerZz/nexHEN",
-      "asset_patterns": ["nexHEN-PS4.elf", "nexHEN-PS4.bin"],
+      "asset_patterns": [
+        "nexHEN-PS4.elf",
+        "nexHEN-PS4.bin"
+      ],
       "upload_name": "nexHEN-PS4.elf",
       "method": "ftp",
       "remote_dir": "/data/nexHEN/payloads",
@@ -35,9 +44,13 @@
     {
       "id": "kstuff-14.23",
       "name": "kstuff 14.23 (ElKerninoStuff)",
-      "platforms": ["ps5"],
+      "platforms": [
+        "ps5"
+      ],
       "repo": "Fenix46/kstuff-ng-14.23",
-      "asset_patterns": ["kstuff.elf"],
+      "asset_patterns": [
+        "kstuff.elf"
+      ],
       "upload_name": "kstuff.elf",
       "method": "pldmgr",
       "installed_version": "v0.1.2"
@@ -45,9 +58,13 @@
     {
       "id": "nexhen-ps5",
       "name": "nexHEN (PS5)",
-      "platforms": ["ps5"],
+      "platforms": [
+        "ps5"
+      ],
       "repo": "ItsJokerZz/nexHEN",
-      "asset_patterns": ["nexHEN-PS5.elf"],
+      "asset_patterns": [
+        "nexHEN-PS5.elf"
+      ],
       "upload_name": "nexHEN-PS5.elf",
       "method": "pldmgr",
       "installed_version": "v1.10"
@@ -55,18 +72,27 @@
     {
       "id": "payload-manager",
       "name": "Payload Manager",
-      "platforms": ["ps5"],
+      "platforms": [
+        "ps5"
+      ],
       "repo": "itsPLK/ps5-payload-manager",
-      "asset_patterns": ["pldmgr_v*.elf", "pldmgr*.elf"],
+      "asset_patterns": [
+        "pldmgr_v*.elf",
+        "pldmgr*.elf"
+      ],
       "method": "check",
       "installed_version": "v0.6.6"
     },
     {
       "id": "shadowmountplus-14.23",
       "name": "ShadowMountPlus 14.23",
-      "platforms": ["ps5"],
+      "platforms": [
+        "ps5"
+      ],
       "repo": "Fenix46/ShadowMountPlus-14.23",
-      "asset_patterns": ["shadowmountplus.elf"],
+      "asset_patterns": [
+        "shadowmountplus.elf"
+      ],
       "upload_name": "shadowmountplus.elf",
       "method": "pldmgr",
       "installed_version": "1.7beta11-14.23.1"
@@ -74,11 +100,61 @@
     {
       "id": "overdrive-ps5",
       "name": "Overdrive",
-      "platforms": ["ps5"],
+      "platforms": [
+        "ps5"
+      ],
       "repo": "MyLuxy/overdrive",
-      "asset_patterns": ["Overdrive.exfat"],
+      "asset_patterns": [
+        "Overdrive.exfat"
+      ],
       "method": "check",
       "installed_version": "v1.1.9"
+    },
+    {
+      "id": "kodi-ps4",
+      "name": "Kodi PS4",
+      "platforms": [
+        "ps4"
+      ],
+      "repo": "washaka81/KODI-for-PS4",
+      "asset_patterns": [
+        "kodi-ps4-*.pkg",
+        "*.pkg"
+      ],
+      "upload_name": "kodi-ps4.pkg",
+      "method": "ftp",
+      "remote_dir": "/data/nexHEN/pkgs",
+      "installed_version": ""
+    },
+    {
+      "id": "ps4-file-manager",
+      "name": "PS4 File Manager",
+      "platforms": [
+        "ps4"
+      ],
+      "repo": "TheMZ001/PS4_File_Manager",
+      "asset_patterns": [
+        "*.pkg"
+      ],
+      "upload_name": "PS4_File_Manager.pkg",
+      "method": "ftp",
+      "remote_dir": "/data/nexHEN/pkgs",
+      "installed_version": ""
+    },
+    {
+      "id": "overdrive-ps4",
+      "name": "Overdrive Store PS4",
+      "platforms": [
+        "ps4"
+      ],
+      "repo": "shun1582/overdrive-ps4",
+      "asset_patterns": [
+        "*.pkg"
+      ],
+      "upload_name": "Overdrive-Store-PS4.pkg",
+      "method": "ftp",
+      "remote_dir": "/data/nexHEN/pkgs",
+      "installed_version": ""
     }
   ],
   "state_file": ".ps4-uploader/state.json",

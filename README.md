@@ -149,6 +149,9 @@ het juiste `.elf`/`.bin`-bestand. Op PS5 uploadt hij het via de HTTP-interface v
 Zo worden deze projecten bijgehouden:
 
 - **nexHEN (PS4)** — `ItsJokerZz/nexHEN` → `nexHEN-PS4.elf`, via FTP naar `/data/nexHEN/payloads`
+- **Kodi PS4** — `washaka81/KODI-for-PS4` → `kodi-ps4.pkg` naar `/data/nexHEN/pkgs`
+- **PS4 File Manager** — `TheMZ001/PS4_File_Manager` → `PS4_File_Manager.pkg` naar `/data/nexHEN/pkgs`
+- **Overdrive Store PS4** — `shun1582/overdrive-ps4` → `Overdrive-Store-PS4.pkg` naar `/data/nexHEN/pkgs`
 - **kstuff 14.23 (ElKerninoStuff)** — `Fenix46/kstuff-ng-14.23` → `kstuff.elf` (PS5)
 - **nexHEN (PS5)** — `ItsJokerZz/nexHEN` → `nexHEN-PS5.elf` (PS5)
 - **Payload Manager** — `itsPLK/ps5-payload-manager` (alleen versiecontrole, PS5)
