@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Test-script voor de Holtenbronx Wizard v1.6.3.
+"""Test-script voor de Holtenbronx Wizard v1.6.4.
 
 Run dit VOOR installatie op je PC om te verifiëren dat de zip intact is.
 Dit script controleert:
@@ -20,8 +20,9 @@ import re
 import sys
 import zipfile
 
-ZIP_PATH = 'plugin.program.novawizard-1.6.3.zip'
-EXPECTED_VERSION = '1.6.3'
+ZIP_PATH = 'plugin.program.novawizard-1.6.4.zip'
+KODI21_ZIP = 'plugin.program.novawizard-1.6.4-kodi21.zip'
+EXPECTED_VERSION = '1.6.4'
 
 
 def test_zip_integrity():
@@ -226,13 +227,29 @@ def test_fixes():
         print('  FOUT: UWP-over-slag binaire add-ons ontbreekt in ai.py')
         return False
     print('  OK: Xbox/UWP-fixes aanwezig (binaire add-ons, herstart)')
+    if not os.path.isfile(KODI21_ZIP):
+        # mag ontbreken als alleen de universele zip getest wordt
+        print('  WAARSCHUWING: %s ontbreekt (alleen universele zip getest)' % KODI21_ZIP)
+    else:
+        with zipfile.ZipFile(KODI21_ZIP) as kz:
+            if kz.testzip() is not None:
+                print('  FOUT: Kodi 21-zip is corrupt')
+                return False
+            if kz.read('plugin.program.novawizard/resources/kodi_target.txt').decode().strip() != '21':
+                print('  FOUT: kodi_target.txt in Kodi 21-zip is niet 21')
+                return False
+            if 'plugin.program.novawizard/addon.xml' not in kz.namelist():
+                print('  FOUT: addon.xml ontbreekt in Kodi 21-zip')
+                return False
+        print('  OK: aparte Kodi 21-zip aanwezig en geldig')
+
 
     return True
 
 
 def main():
     print('=' * 60)
-    print('Holtenbronx Wizard v1.6.3 - Installatie-test')
+    print('Holtenbronx Wizard v1.6.4 - Installatie-test')
     print('=' * 60)
 
     tests = [test_zip_integrity, test_version, test_syntax, test_fixes]

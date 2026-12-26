@@ -88,6 +88,21 @@ def _kodi_major():
     return 22
 
 
+def _forced_major():
+    """Lees een vaste Kodi-doelvariant (bijv. 21) uit resources/kodi_target.txt."""
+    path = os.path.join(aether.ADDON_PATH, 'resources', 'kodi_target.txt')
+    try:
+        with open(path, encoding='utf-8') as handle:
+            text = handle.read().strip().lower()
+        if text.startswith('21') or text == 'omega':
+            return 21
+        if text.startswith('22') or text == 'piers':
+            return 22
+    except Exception:
+        pass
+    return None
+
+
 def target_label(major=None):
     major = KODI_MAJOR if major is None else int(major)
     if major <= 21:
@@ -105,7 +120,10 @@ def target_label(major=None):
 def _load_manifest(major=None):
     """Laad het manifest voor de actieve Kodi-versie (of een geforceerde)."""
     global PACKAGES, NEEDED, MIRROR, KODI_MAJOR, MANIFEST_PATH
-    major = _kodi_major() if major is None else int(major)
+    if major is None:
+        major = _forced_major() or _kodi_major()
+    else:
+        major = int(major)
     KODI_MAJOR = 21 if major <= 21 else 22
     MANIFEST_PATH = MANIFEST_21 if KODI_MAJOR == 21 else MANIFEST
     MIRROR = MIRROR_BASE_21 if KODI_MAJOR == 21 else MIRROR_BASE

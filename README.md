@@ -6,7 +6,7 @@ uit. De wizard kiest automatisch de juiste versie. Er zitten **geen** zenders,
 streams of accountgegevens in de build; die stel je zelf in (bijvoorbeeld met
 Xstraem).
 
-**Laatste release: [v1.6.3](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/tag/v1.6.3)**
+**Laatste release: [v1.6.4](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/tag/v1.6.4)**
 ([downloads](#downloaden) · [controlegetallen](SHA256SUMS.txt))
 
 ![AI Holtenbronx: nieuwe Kodi 22-build](docs/ai-holtenbronx.jpg)
@@ -52,11 +52,12 @@ Xstraem).
 
 | Bestand | Wat het is | Download |
 |---|---|---|
-| Repository 1.1.2 | verplicht voor installatie en updates | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.6.3/repository.holtenbronx-1.1.2.zip) |
-| Wizard 1.6.3 | de wizard zelf (Kodi 22 + 21.2) | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.6.3/plugin.program.novawizard-1.6.3.zip) |
-| AI-config | AI Holtenbronx-instellingen, menu's en widgets (Kodi 22 + 21.2) | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.6.3/ai-config.zip) |
-| NOVA-build | volledige NOVA-build (16 MB) | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.6.3/nova-build.zip) |
-| Aether-config | Nederlandse instellingen (los) | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.6.3/aether-config.zip) |
+| Repository 1.1.2 | verplicht voor installatie en updates | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.6.4/repository.holtenbronx-1.1.2.zip) |
+| Wizard 1.6.4 (universeel) | de wizard zelf (Kodi 22 + 21.x) | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.6.4/plugin.program.novawizard-1.6.4.zip) |
+| Wizard 1.6.4 (Kodi 21) | aparte zip die altijd Kodi 21.2/21.x (Omega) kiest | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.6.4/plugin.program.novawizard-1.6.4-kodi21.zip) |
+| AI-config | AI Holtenbronx-instellingen, menu's en widgets (Kodi 22 + 21.2) | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.6.4/ai-config.zip) |
+| NOVA-build | volledige NOVA-build (16 MB) | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.6.4/nova-build.zip) |
+| Aether-config | Nederlandse instellingen (los) | [zip](https://github.com/HoltenbronxNL/Holtenbronx-Wizard/releases/download/v1.6.4/aether-config.zip) |
 
 **Controle:** vergelijk je download met `SHA256SUMS.txt`.
 In PowerShell: `Get-FileHash bestand.zip -Algorithm SHA256`.
@@ -76,7 +77,7 @@ Installeer `repository.holtenbronx-1.1.2.zip` (Kodi → Add-ons → Installeren 
 Add-ons → Installeren vanuit repository → **Holtenbronx Repository** →
 Programma-add-ons → **Holtenbronx Wizard**.
 
-Liever direct: installeer `plugin.program.novawizard-1.6.3.zip`.
+Liever direct: installeer `plugin.program.novawizard-1.6.4.zip` (universeel) of `plugin.program.novawizard-1.6.4-kodi21.zip` (vast voor Kodi 21.2/21.x).
 
 ### 3. Build plaatsen
 
@@ -191,6 +192,7 @@ GPL-3.0. Zie `LICENSE`.
 
 ## Wijzigingen
 
+- **1.6.4** – aparte **Kodi 21-zip** (`plugin.program.novawizard-1.6.4-kodi21.zip`) die via `resources/kodi_target.txt` altijd Kodi 21.x (Omega) kiest, ongeacht automatische detectie; handig voor Xbox/Kodi 21.2/21.3. Bevat alle wijzigingen uit 1.6.3 (AI VPN verwijderd) en 1.6.2 (Xbox/UWP-fixes).
 - **1.6.3** – AI VPN volledig uit de AI Holtenbronx-build verwijderd: geen VPN-item in het hoofdmenu, geen VPN-widgets en de add-on `plugin.program.aivpn` wordt niet meer geïnstalleerd; bij een bestaande installatie worden de add-on en bijbehorende data automatisch opgeruimd. Bevat alle Xbox/UWP-fixes uit 1.6.2.
 - **1.6.2** – Xbox/UWP-fixes: binaire add-ons (`inputstream.*`, `pvr.iptvsimple`, `pvr.plutotv`) worden op Xbox overgeslagen en een oude kopie in `special://home/addons` wordt verwijderd (Xbox laadt de ingebouwde versie uit het app-pakket); herstart gebruikt op UWP `RestartApp`; AI VPN (1.0.1) toont op Xbox status/IP en uitleg zonder OpenVPN-installatie; Kodi 21.3 wordt als 21.3 herkend.
 - **1.6.1** – herstart na installatie gebruikt geen `subprocess` meer (Kodi's Windows-Python mist soms `_winapi.CreateProcess`); de installatie toont daardoor geen foutmelding "module '_winapi' has no attribute 'CreateProcess'" meer en herstart via `os.startfile` of Kodi's eigen `RestartApp`.

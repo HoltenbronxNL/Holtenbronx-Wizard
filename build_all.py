@@ -137,6 +137,19 @@ def build_wizard_zip():
     return out
 
 
+def build_wizard_kodi21_zip():
+    """Bouw een aparte wizard-zip die altijd het Kodi 21 (Omega)-doel kiest."""
+    src = build_wizard_zip()
+    out = os.path.join(REPO, 'plugin.program.novawizard-%s-kodi21.zip' % _wizard_version())
+    with zipfile.ZipFile(src, 'r') as zin, zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as zout:
+        for item in zin.infolist():
+            zout.writestr(item, zin.read(item.filename))
+        zout.writestr('plugin.program.novawizard/resources/kodi_target.txt', '21\n')
+    os.makedirs(os.path.join(REPO, 'kodi', 'plugin.program.novawizard'), exist_ok=True)
+    shutil.copy2(out, os.path.join(REPO, 'kodi', 'plugin.program.novawizard', os.path.basename(out)))
+    return out
+
+
 def build_repository_zip():
     s = _stage()
     shutil.copytree(os.path.join(REPO, 'repository.holtenbronx'),
@@ -185,5 +198,6 @@ if __name__ == '__main__':
     print('ai config    :', os.path.basename(build_ai_config_zip()))
     print('build zip    :', os.path.basename(build_build_zip()))
     print('wizard zip   :', os.path.basename(build_wizard_zip()))
+    print('kodi21 zip   :', os.path.basename(build_wizard_kodi21_zip()))
     print('repository zip:', os.path.basename(build_repository_zip()))
     print('repo dir     :', build_repo_dir())
