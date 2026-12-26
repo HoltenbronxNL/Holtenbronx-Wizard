@@ -97,7 +97,13 @@ class ManagerApp:
 
     def _build_ui(self) -> None:
         self.root.title("Holtenbronx PS4 Manager")
-        self.root.geometry("980x720")
+        sw = self.root.winfo_screenwidth()
+        sh = self.root.winfo_screenheight()
+        w = min(1040, max(860, sw - 120))
+        h = min(760, max(600, sh - 160))
+        x = max(0, (sw - w) // 2)
+        y = max(0, (sh - h) // 2)
+        self.root.geometry(f"{w}x{h}+{x}+{y}")
         self.root.minsize(820, 560)
 
         style = ttk.Style(self.root)
