@@ -166,24 +166,10 @@
       }
     },
     {
-      "id": "plugin.video.ardaktuell",
-      "version": "1.1.1",
-      "paths": {
-        "all": "plugin.video.ardaktuell/plugin.video.ardaktuell-1.1.1.zip"
-      }
-    },
-    {
       "id": "script.module.libard",
       "version": "6.0.3",
       "paths": {
         "all": "script.module.libard/script.module.libard-6.0.3.zip"
-      }
-    },
-    {
-      "id": "plugin.video.ardmediathek_de",
-      "version": "6.0.0",
-      "paths": {
-        "all": "plugin.video.ardmediathek_de/plugin.video.ardmediathek_de-6.0.0.zip"
       }
     },
     {
@@ -428,13 +414,6 @@
       "version": "5.7.40",
       "paths": {
         "all": "plugin.video.retrospect/plugin.video.retrospect-5.7.40.zip"
-      }
-    },
-    {
-      "id": "plugin.video.sportschau",
-      "version": "6.0.0",
-      "paths": {
-        "all": "plugin.video.sportschau/plugin.video.sportschau-6.0.0.zip"
       }
     },
     {

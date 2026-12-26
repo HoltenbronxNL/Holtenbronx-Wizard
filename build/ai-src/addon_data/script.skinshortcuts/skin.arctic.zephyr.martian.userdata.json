@@ -95,7 +95,7 @@
           "position": 7,
           "actions": [
             {
-              "action": "ActivateWindow(Videos,plugin://plugin.video.ardaktuell/,return)"
+              "action": "ActivateWindow(Videos,plugin://plugin.video.nosnieuws/?mode=list&feed=videos,return)"
             }
           ],
           "visible": "",
@@ -768,16 +768,16 @@
     "nieuws.widgets": {
       "items": [
         {
-          "name": "w-ardaktuell",
-          "label": "ARD Aktuell",
+          "name": "w-nosvideo",
+          "label": "NOS Video",
           "is_new": true,
           "actions": [
             {
-              "action": "ActivateWindow(Videos,plugin://plugin.video.ardaktuell/,return)"
+              "action": "ActivateWindow(Videos,plugin://plugin.video.nosnieuws/?mode=list&feed=videos,return)"
             }
           ],
           "properties": {
-            "widgetPath": "plugin://plugin.video.ardaktuell/",
+            "widgetPath": "plugin://plugin.video.nosnieuws/?mode=list&feed=videos",
             "widgetAspect": "Square",
             "widgetTarget": "videos",
             "widgetType": "videos",
@@ -785,16 +785,67 @@
           }
         },
         {
-          "name": "w-ardmediathek",
-          "label": "ARD Mediathek",
+          "name": "w-nosnieuws",
+          "label": "NOS Nieuws",
           "is_new": true,
           "actions": [
             {
-              "action": "ActivateWindow(Videos,plugin://plugin.video.ardmediathek_de/,return)"
+              "action": "ActivateWindow(Videos,plugin://plugin.video.nosnieuws/?mode=list&feed=algemeen,return)"
             }
           ],
           "properties": {
-            "widgetPath": "plugin://plugin.video.ardmediathek_de/",
+            "widgetPath": "plugin://plugin.video.nosnieuws/?mode=list&feed=algemeen",
+            "widgetAspect": "Square",
+            "widgetTarget": "videos",
+            "widgetType": "videos",
+            "widgetLimit": "10"
+          }
+        },
+        {
+          "name": "w-nosbinnenland",
+          "label": "NOS Binnenland",
+          "is_new": true,
+          "actions": [
+            {
+              "action": "ActivateWindow(Videos,plugin://plugin.video.nosnieuws/?mode=list&feed=binnenland,return)"
+            }
+          ],
+          "properties": {
+            "widgetPath": "plugin://plugin.video.nosnieuws/?mode=list&feed=binnenland",
+            "widgetAspect": "Square",
+            "widgetTarget": "videos",
+            "widgetType": "videos",
+            "widgetLimit": "10"
+          }
+        },
+        {
+          "name": "w-nosbuitenland",
+          "label": "NOS Buitenland",
+          "is_new": true,
+          "actions": [
+            {
+              "action": "ActivateWindow(Videos,plugin://plugin.video.nosnieuws/?mode=list&feed=buitenland,return)"
+            }
+          ],
+          "properties": {
+            "widgetPath": "plugin://plugin.video.nosnieuws/?mode=list&feed=buitenland",
+            "widgetAspect": "Square",
+            "widgetTarget": "videos",
+            "widgetType": "videos",
+            "widgetLimit": "10"
+          }
+        },
+        {
+          "name": "w-noseconomie",
+          "label": "NOS Economie",
+          "is_new": true,
+          "actions": [
+            {
+              "action": "ActivateWindow(Videos,plugin://plugin.video.nosnieuws/?mode=list&feed=economie,return)"
+            }
+          ],
+          "properties": {
+            "widgetPath": "plugin://plugin.video.nosnieuws/?mode=list&feed=economie",
             "widgetAspect": "Square",
             "widgetTarget": "videos",
             "widgetType": "videos",
@@ -846,23 +897,6 @@
           ],
           "properties": {
             "widgetPath": "plugin://plugin.video.filmarkivet/",
-            "widgetAspect": "Square",
-            "widgetTarget": "videos",
-            "widgetType": "videos",
-            "widgetLimit": "10"
-          }
-        },
-        {
-          "name": "w-sportschau",
-          "label": "Sportschau",
-          "is_new": true,
-          "actions": [
-            {
-              "action": "ActivateWindow(Videos,plugin://plugin.video.sportschau/,return)"
-            }
-          ],
-          "properties": {
-            "widgetPath": "plugin://plugin.video.sportschau/",
             "widgetAspect": "Square",
             "widgetTarget": "videos",
             "widgetType": "videos",

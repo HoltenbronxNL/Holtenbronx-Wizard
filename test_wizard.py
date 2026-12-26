@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Test-script voor de Holtenbronx Wizard v1.6.5.
+"""Test-script voor de Holtenbronx Wizard v1.6.6.
 
 Run dit VOOR installatie op je PC om te verifiëren dat de zip intact is.
 Dit script controleert:
@@ -20,9 +20,9 @@ import re
 import sys
 import zipfile
 
-ZIP_PATH = 'plugin.program.novawizard-1.6.5.zip'
-KODI21_ZIP = 'plugin.program.novawizard-1.6.5-kodi21.zip'
-EXPECTED_VERSION = '1.6.5'
+ZIP_PATH = 'plugin.program.novawizard-1.6.6.zip'
+KODI21_ZIP = 'plugin.program.novawizard-1.6.6-kodi21.zip'
+EXPECTED_VERSION = '1.6.6'
 
 
 def test_zip_integrity():
@@ -154,7 +154,8 @@ def test_fixes():
             if required not in names:
                 print('  FOUT: %s ontbreekt in ai-config.zip' % required)
                 return False
-        data = json.loads(cz.read('addon_data/script.skinshortcuts/skin.arctic.zephyr.martian.userdata.json').decode())
+        raw_cfg = cz.read('addon_data/script.skinshortcuts/skin.arctic.zephyr.martian.userdata.json').decode()
+        data = json.loads(raw_cfg)
         if 'discover.widgets' not in data.get('menus', {}):
             print('  FOUT: AI widgets ontbreken in skinshortcuts-config')
             return False
@@ -212,6 +213,7 @@ def test_fixes():
             if required not in cz3.namelist():
                 print('  FOUT: %s ontbreekt in ai-config.zip' % required)
                 return False
+        legacy_xml = cz3.read('addon_data/script.skinshortcuts/skin.arctic.zephyr.martian-mainmenu.DATA.xml').decode()
         props = json.loads(cz3.read(
             'addon_data/script.skinshortcuts/skin.arctic.zephyr.martian.properties').decode())
         if not any(row[2] == 'widgetPath' for row in props):
@@ -247,6 +249,29 @@ def test_fixes():
                 print('  FOUT: addon.xml ontbreekt in Kodi 21-zip')
                 return False
         print('  OK: aparte Kodi 21-zip aanwezig en geldig')
+    # Check 12: Nederlandse nieuws (NOS) i.p.v. Duitse nieuws-add-ons
+    if 'plugin.video.nosnieuws' not in ai or '_remove_german_news' not in ai:
+        print('  FOUT: NOS Nieuws of opruimen Duitse nieuws-add-ons ontbreekt in ai.py')
+        return False
+    if 'plugin.program.novawizard/resources/plugin.video.nosnieuws-1.0.0.zip' not in z.namelist():
+        print('  FOUT: NOS Nieuws-zip ontbreekt in de wizard-zip')
+        return False
+    for de in ('plugin.video.ardaktuell', 'plugin.video.ardmediathek_de',
+               'plugin.video.sportschau'):
+        if de in ids or de in p21:
+            print('  FOUT: Duitse nieuws-add-on %s staat nog in manifest' % de)
+            return False
+    if 'plugin.video.nosnieuws' not in raw_cfg:
+        print('  FOUT: NOS Nieuws ontbreekt in de build-menuconfig')
+        return False
+    for de in ('ardaktuell', 'ardmediathek', 'sportschau'):
+        if de in raw_cfg.lower():
+            print('  FOUT: Duitse nieuwswidget %s staat nog in config' % de)
+            return False
+    if 'plugin.video.nosnieuws' not in legacy_xml:
+        print('  FOUT: NOS Nieuws ontbreekt in Kodi 21-menu')
+        return False
+    print('  OK: Nederlandse NOS-nieuws i.p.v. Duitse nieuws-add-ons')
 
 
     return True
@@ -254,7 +279,7 @@ def test_fixes():
 
 def main():
     print('=' * 60)
-    print('Holtenbronx Wizard v1.6.5 - Installatie-test')
+    print('Holtenbronx Wizard v1.6.6 - Installatie-test')
     print('=' * 60)
 
     tests = [test_zip_integrity, test_version, test_syntax, test_fixes]

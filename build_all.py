@@ -150,6 +150,20 @@ def build_wizard_kodi21_zip():
     return out
 
 
+def build_nosnieuws_zip():
+    """Bouw de NOS Nieuws add-on zip (lokaal mee in de wizard)."""
+    src = os.path.join(REPO, 'build', 'nosnieuws')
+    out = os.path.join(REPO, 'kodi', 'plugin.video.nosnieuws',
+                       'plugin.video.nosnieuws-1.0.0.zip')
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    if os.path.isfile(out):
+        os.remove(out)
+    _zip_tree(src, out)
+    shutil.copy2(out, os.path.join(REPO, 'resources',
+                                   'plugin.video.nosnieuws-1.0.0.zip'))
+    return out
+
+
 def build_repository_zip():
     s = _stage()
     shutil.copytree(os.path.join(REPO, 'repository.holtenbronx'),

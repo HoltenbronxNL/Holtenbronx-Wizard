@@ -63,7 +63,7 @@
         <defaultID>nieuws</defaultID>
         <icon>special://skin/extras/icons/compass.png</icon>
         <thumb />
-        <action>ActivateWindow(Videos,plugin://plugin.video.ardaktuell/,return)</action>
+        <action>ActivateWindow(Videos,plugin://plugin.video.nosnieuws/?mode=list&amp;feed=videos,return)</action>
     </shortcut>
     <shortcut>
         <label>Weer</label>

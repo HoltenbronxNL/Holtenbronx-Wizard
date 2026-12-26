@@ -40,6 +40,10 @@ _FALLBACKS = {
 
 # Eigen pakketten die niet in de Kodi-mirror staan.
 EXTRA_PACKAGES = [
+    ('plugin.video.nosnieuws', '1.0.0', {
+        'all': 'https://holtenbronxnl.github.io/Holtenbronx-Wizard/kodi/'
+               'plugin.video.nosnieuws/plugin.video.nosnieuws-1.0.0.zip',
+    }),
     ('plugin.video.xstraem', '3.7.0', {
         'all': 'https://holtenbronxnl.github.io/Holtenbronx-Wizard/kodi/'
                'plugin.video.xstraem/plugin.video.xstraem-3.7.0.zip',
@@ -51,7 +55,7 @@ EXTRA_PACKAGES = [
 ]
 
 # Pakketten die in de wizard-zip zitten en zo offline kunnen worden geinstalleerd.
-LOCAL_PACKAGES = {}
+LOCAL_PACKAGES = {'plugin.video.nosnieuws': 'plugin.video.nosnieuws-1.0.0.zip'}
 
 BINARY_ADDONS = (
     'inputstream.adaptive', 'inputstream.ffmpegdirect', 'inputstream.rtmp',
@@ -338,6 +342,23 @@ def _remove_vpn():
     if removed:
         xbmc.executebuiltin('UpdateLocalAddons')
         xbmc.log('[Holtenbronx Wizard] oude AI VPN verwijderd', xbmc.LOGINFO)
+
+
+def _remove_german_news():
+    """Verwijder oude Duitse nieuws-add-ons (voortaan NOS Nieuws)."""
+    removed = False
+    for addon_id in ('plugin.video.ardaktuell',
+                     'plugin.video.ardmediathek_de',
+                     'plugin.video.sportschau'):
+        for path in (os.path.join(aether.ADDONS, addon_id),
+                     os.path.join(aether.USERDATA, 'addon_data', addon_id)):
+            if os.path.isdir(path):
+                shutil.rmtree(path, ignore_errors=True)
+                removed = True
+    if removed:
+        xbmc.executebuiltin('UpdateLocalAddons')
+        xbmc.log('[Holtenbronx Wizard] oude Duitse nieuws-add-ons verwijderd',
+                 xbmc.LOGINFO)
 
 
 def _patch_addons():
@@ -633,6 +654,7 @@ def _install_impl(silent=False, force=False, target=None):
         progress.update(68, 'Compatibiliteitspatches toepassen...')
         _patch_addons()
         _remove_vpn()
+        _remove_german_news()
 
         progress.update(72, 'Build-instellingen toepassen...')
         if not _apply_config():
