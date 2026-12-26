@@ -48,16 +48,10 @@ EXTRA_PACKAGES = [
         'all': 'https://holtenbronxnl.github.io/xstraem/kodi/'
                'repository.xstraem/repository.xstraem-1.0.0.zip',
     }),
-    ('plugin.program.aivpn', '1.0.1', {
-        'all': 'https://holtenbronxnl.github.io/Holtenbronx-Wizard/kodi/'
-               'plugin.program.aivpn/plugin.program.aivpn-1.0.1.zip',
-    }),
 ]
 
 # Pakketten die in de wizard-zip zitten en zo offline kunnen worden geinstalleerd.
-LOCAL_PACKAGES = {
-    'plugin.program.aivpn': 'plugin.program.aivpn-1.0.1.zip',
-}
+LOCAL_PACKAGES = {}
 
 BINARY_ADDONS = (
     'inputstream.adaptive', 'inputstream.ffmpegdirect', 'inputstream.rtmp',
@@ -301,6 +295,22 @@ def _install_addon(addon_id, version, paths, force=False):
         return False
     aether._enable(addon_id)
     return True
+
+
+def _remove_vpn():
+    """Verwijder de oude AI VPN-add-on en data (VPN is uit de build gehaald)."""
+    removed = False
+    paths = [
+        os.path.join(aether.ADDONS, 'plugin.program.aivpn'),
+        os.path.join(aether.USERDATA, 'addon_data', 'plugin.program.aivpn'),
+    ]
+    for path in paths:
+        if os.path.isdir(path):
+            shutil.rmtree(path, ignore_errors=True)
+            removed = True
+    if removed:
+        xbmc.executebuiltin('UpdateLocalAddons')
+        xbmc.log('[Holtenbronx Wizard] oude AI VPN verwijderd', xbmc.LOGINFO)
 
 
 def _patch_addons():
@@ -565,8 +575,8 @@ def _install_impl(silent=False, force=False, target=None):
         if not xbmcgui.Dialog().yesno(
                 'Holtenbronx Wizard',
                 '%s-build installeren (%s)?' % (BUILD_NAME, variant),
-                'Skin Arctic Zephyr Martian, alle add-ons, Xstraem, AI VPN en '
-                'de Nederlandse menu\'s en widgets worden geplaatst.'):
+                'Skin Arctic Zephyr Martian, alle add-ons, Xstraem en de '
+                'Nederlandse menu\'s en widgets worden geplaatst.'):
             aether.QUIET = False
             return
 
@@ -595,6 +605,7 @@ def _install_impl(silent=False, force=False, target=None):
 
         progress.update(68, 'Compatibiliteitspatches toepassen...')
         _patch_addons()
+        _remove_vpn()
 
         progress.update(72, 'Build-instellingen toepassen...')
         if not _apply_config():

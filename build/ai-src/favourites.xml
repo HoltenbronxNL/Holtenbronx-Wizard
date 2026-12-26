@@ -3,7 +3,6 @@
     <favourite name="AI Holtenbronx" thumb="DefaultAddonProgram.png">ActivateWindow(Programs,plugin://plugin.program.novawizard/,return)</favourite>
     <favourite name="Films (TMDb)" thumb="DefaultMovies.png">ActivateWindow(Videos,plugin://plugin.video.themoviedb.helper/?info=popular&amp;tmdb_type=movie,return)</favourite>
     <favourite name="Series (TMDb)" thumb="DefaultTVShows.png">ActivateWindow(Videos,plugin://plugin.video.themoviedb.helper/?info=popular&amp;tmdb_type=tv,return)</favourite>
-    <favourite name="AI VPN" thumb="DefaultNetwork.png">ActivateWindow(Programs,plugin://plugin.program.aivpn/,return)</favourite>
     <favourite name="Live TV" thumb="DefaultAddonPVRClient.png">ActivateWindow(TVChannels)</favourite>
     <favourite name="TV-gids" thumb="DefaultAddonPVRClient.png">ActivateWindow(TVGuide)</favourite>
     <favourite name="Xstraem" thumb="DefaultAddonVideo.png">ActivateWindow(Videos,plugin://plugin.video.xstraem/,return)</favourite>

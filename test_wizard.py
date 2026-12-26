@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Test-script voor de Holtenbronx Wizard v1.6.2.
+"""Test-script voor de Holtenbronx Wizard v1.6.3.
 
 Run dit VOOR installatie op je PC om te verifiëren dat de zip intact is.
 Dit script controleert:
@@ -20,8 +20,8 @@ import re
 import sys
 import zipfile
 
-ZIP_PATH = 'plugin.program.novawizard-1.6.2.zip'
-EXPECTED_VERSION = '1.6.2'
+ZIP_PATH = 'plugin.program.novawizard-1.6.3.zip'
+EXPECTED_VERSION = '1.6.3'
 
 
 def test_zip_integrity():
@@ -165,33 +165,22 @@ def test_fixes():
         return False
     print('  OK: service.py aanwezig')
 
-    # Check 9: AI VPN add-on ingebakken in de wizard en in de build-config
-    bundled = 'plugin.program.novawizard/resources/plugin.program.aivpn-1.0.1.zip'
-    if bundled not in z.namelist():
-        print('  FOUT: plugin.program.aivpn-1.0.1.zip ontbreekt in de wizard-zip')
+    # Check 9: AI VPN is uit de build verwijderd en oude installaties worden opgeruimd
+    if 'plugin.program.aivpn-1.0.1.zip' in z.namelist():
+        print('  FOUT: AI VPN-zip hoort niet meer in de wizard-zip')
         return False
-    with zipfile.ZipFile(io.BytesIO(z.read(bundled))) as vz:
-        vnames = set(vz.namelist())
-        for required in ('plugin.program.aivpn/addon.xml',
-                         'plugin.program.aivpn/default.py',
-                         'plugin.program.aivpn/icon.png'):
-            if required not in vnames:
-                print('  FOUT: %s ontbreekt in AI VPN-zip' % required)
-                return False
-    if 'plugin.program.aivpn' not in ai or 'def _patch_addons' not in ai:
-        print('  FOUT: AI VPN of add-on patches ontbreken in ai.py')
+    if 'def _remove_vpn' not in ai or 'plugin.program.aivpn' not in ai:
+        print('  FOUT: opruimen van oude AI VPN ontbreekt in ai.py')
         return False
-    with zipfile.ZipFile(io.BytesIO(z.read('plugin.program.novawizard/resources/ai-config.zip'))) as cz2:
-        data = json.loads(cz2.read('addon_data/script.skinshortcuts/skin.arctic.zephyr.martian.userdata.json').decode())
     mainmenu = data.get('menus', {}).get('mainmenu', {}).get('items', [])
-    if not any(item.get('name') == 'vpn' for item in mainmenu):
-        print('  FOUT: VPN ontbreekt in het hoofdmenu')
+    if any(item.get('name') == 'vpn' for item in mainmenu) or 'vpn.widgets' in data.get('menus', {}):
+        print('  FOUT: VPN staat nog in het hoofdmenu of widgets')
         return False
     if not any(item.get('label') == 'Verder kijken (Xstraem)'
                for item in data.get('menus', {}).get('discover.widgets', {}).get('items', [])):
         print('  FOUT: Xstraem widget ontbreekt in de build-config')
         return False
-    print('  OK: AI VPN en Xstraem-widgets aanwezig')
+    print('  OK: AI VPN verwijderd en Xstraem-widgets aanwezig')
 
     # Check 10: Kodi 21.2-ondersteuning (Omega-manifest, skin 3.20.13 en
     # klassiek Skin Shortcuts-formaat voor script.skinshortcuts 2.x)
@@ -236,19 +225,14 @@ def test_fixes():
     if 'BINARY_ADDONS' not in ai or 'aether.is_uwp()' not in ai:
         print('  FOUT: UWP-over-slag binaire add-ons ontbreekt in ai.py')
         return False
-    with zipfile.ZipFile(io.BytesIO(z.read(bundled))) as vz2:
-        vpn_py = vz2.read('plugin.program.aivpn/default.py').decode()
-        if 'IS_UWP' not in vpn_py:
-            print('  FOUT: UWP-ondersteuning ontbreekt in AI VPN')
-            return False
-    print('  OK: Xbox/UWP-fixes aanwezig (binaire add-ons, herstart, AI VPN)')
+    print('  OK: Xbox/UWP-fixes aanwezig (binaire add-ons, herstart)')
 
     return True
 
 
 def main():
     print('=' * 60)
-    print('Holtenbronx Wizard v1.6.2 - Installatie-test')
+    print('Holtenbronx Wizard v1.6.3 - Installatie-test')
     print('=' * 60)
 
     tests = [test_zip_integrity, test_version, test_syntax, test_fixes]

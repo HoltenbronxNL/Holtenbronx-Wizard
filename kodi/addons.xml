@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <addons>
-<addon id="plugin.program.novawizard" name="Holtenbronx Wizard" version="1.6.2" provider-name="HoltenbronxNL">
+<addon id="plugin.program.novawizard" name="Holtenbronx Wizard" version="1.6.3" provider-name="HoltenbronxNL">
   <requires>
     <import addon="xbmc.python" version="3.0.0"/>
   </requires>
@@ -47,27 +47,6 @@
     <assets>
       <icon>icon.jpg</icon>
       <fanart>fanart.jpg</fanart>
-    </assets>
-  </extension>
-</addon>
-<addon id="plugin.program.aivpn" name="AI VPN" version="1.0.1" provider-name="HoltenbronxNL">
-  <requires>
-    <import addon="xbmc.python" version="3.0.0"/>
-  </requires>
-  <extension point="xbmc.python.pluginsource" library="default.py">
-    <provides>executable</provides>
-  </extension>
-  <extension point="xbmc.addon.metadata">
-    <summary lang="nl_NL">Gratis VPN met OpenVPN en VPN Gate</summary>
-    <description lang="nl_NL">Verbindt Kodi met een gratis publieke VPN-server via OpenVPN (VPN Gate). Open source, geen account nodig. Werkt op Windows met de officiële OpenVPN-client (interactive service); op Xbox toont hij status en IP.</description>
-    <summary lang="en_GB">Free VPN with OpenVPN and VPN Gate</summary>
-    <description lang="en_GB">Connects Kodi to a free public VPN server using OpenVPN (VPN Gate). Open source, no account needed. Works on Windows with the official OpenVPN client (interactive service).</description>
-    <platform>all</platform>
-    <license>GPL-3.0-only</license>
-    <source>https://github.com/HoltenbronxNL/Holtenbronx-Wizard</source>
-    <website>https://holtenbronxnl.github.io/Holtenbronx-Wizard/</website>
-    <assets>
-      <icon>icon.png</icon>
     </assets>
   </extension>
 </addon>

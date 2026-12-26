@@ -34,14 +34,6 @@
         <visible>System.HasAddon(pvr.plutotv) | Pvr.HasTVChannels</visible>
     </shortcut>
     <shortcut>
-        <label>VPN</label>
-        <label2>AI Holtenbronx</label2>
-        <defaultID>vpn</defaultID>
-        <icon>special://skin/extras/icons/healthshield.png</icon>
-        <thumb />
-        <action>ActivateWindow(Programs,plugin://plugin.program.aivpn/,return)</action>
-    </shortcut>
-    <shortcut>
         <label>Kids</label>
         <label2>AI Holtenbronx</label2>
         <defaultID>kids</defaultID>

@@ -91,20 +91,6 @@ def build_ai_config_zip():
     return out
 
 
-def build_aivpn_zip():
-    """Bouw de AI VPN add-on zip en zet hem klaar voor de wizard."""
-    src = os.path.join(REPO, 'build', 'aivpn')
-    out = os.path.join(REPO, 'kodi', 'plugin.program.aivpn',
-                       'plugin.program.aivpn-1.0.1.zip')
-    os.makedirs(os.path.dirname(out), exist_ok=True)
-    if os.path.isfile(out):
-        os.remove(out)
-    _zip_tree(src, out)
-    shutil.copy2(out, os.path.join(REPO, 'resources',
-                                   'plugin.program.aivpn-1.0.1.zip'))
-    return out
-
-
 def _wizard_version():
     with open(os.path.join(REPO, 'addon.xml'), encoding='utf-8') as f:
         xml = f.read()
@@ -172,11 +158,6 @@ def build_repo_dir():
          os.path.join(REPO, 'addon.xml')),
         ('plugin.video.xstraem', '3.7.0', XSTRAEM_ZIP,
          os.path.join(XSTRAEM_ADDON_SRC, 'addon.xml')),
-        ('plugin.program.aivpn', '1.0.1',
-         os.path.join(REPO, 'kodi', 'plugin.program.aivpn',
-                      'plugin.program.aivpn-1.0.1.zip'),
-         os.path.join(REPO, 'build', 'aivpn', 'plugin.program.aivpn',
-                      'addon.xml')),
     ]
     els = []
     for aid, ver, zp, ax in items:
@@ -202,7 +183,6 @@ if __name__ == '__main__':
     if os.path.isfile(bundled):
         os.remove(bundled)
     print('ai config    :', os.path.basename(build_ai_config_zip()))
-    print('aivpn zip    :', os.path.basename(build_aivpn_zip()))
     print('build zip    :', os.path.basename(build_build_zip()))
     print('wizard zip   :', os.path.basename(build_wizard_zip()))
     print('repository zip:', os.path.basename(build_repository_zip()))
