@@ -26,15 +26,26 @@ if ($Remove) {
 if (-not (Test-Path $script)) {
     throw "ps4_uploader.py niet gevonden: $script"
 }
-$launcher = Get-Command pyw.exe -ErrorAction SilentlyContinue
-if (-not $launcher) { $launcher = Get-Command py.exe -ErrorAction SilentlyContinue }
-if (-not $launcher) { $launcher = Get-Command pythonw.exe -ErrorAction SilentlyContinue }
-if (-not $launcher) { $launcher = Get-Command python.exe -ErrorAction SilentlyContinue }
-if (-not $launcher) {
+$candidates = @()
+foreach ($name in @("pyw.exe", "py.exe", "pythonw.exe", "python.exe")) {
+    $cmd = Get-Command $name -ErrorAction SilentlyContinue
+    if ($cmd) { $candidates += $cmd.Source }
+}
+$localPrograms = Join-Path $env:LOCALAPPDATA "Programs\Python"
+$candidates += @(
+    (Join-Path $localPrograms "Launcher\pyw.exe"),
+    (Join-Path $localPrograms "Launcher\py.exe"),
+    (Join-Path $localPrograms "Python313\pythonw.exe"),
+    (Join-Path $localPrograms "Python313\python.exe"),
+    (Join-Path $localPrograms "Python312\pythonw.exe"),
+    (Join-Path $localPrograms "Python312\python.exe")
+)
+$python = $candidates | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
+if (-not $python) {
     throw "Python 3 niet gevonden. Installeer Python en probeer opnieuw."
 }
-$python = $launcher.Source
-$arguments = if ($launcher.Name -like "py*.exe") {
+$launcherName = Split-Path -Leaf $python
+$arguments = if ($launcherName -like "py*.exe") {
     "-3 `"$script`" --once --config `"$Config`""
 } else {
     "`"$script`" --once --config `"$Config`""
