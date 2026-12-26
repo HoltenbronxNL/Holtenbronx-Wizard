@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Test-script voor de Holtenbronx Wizard v1.6.4.
+"""Test-script voor de Holtenbronx Wizard v1.6.5.
 
 Run dit VOOR installatie op je PC om te verifiëren dat de zip intact is.
 Dit script controleert:
@@ -20,9 +20,9 @@ import re
 import sys
 import zipfile
 
-ZIP_PATH = 'plugin.program.novawizard-1.6.4.zip'
-KODI21_ZIP = 'plugin.program.novawizard-1.6.4-kodi21.zip'
-EXPECTED_VERSION = '1.6.4'
+ZIP_PATH = 'plugin.program.novawizard-1.6.5.zip'
+KODI21_ZIP = 'plugin.program.novawizard-1.6.5-kodi21.zip'
+EXPECTED_VERSION = '1.6.5'
 
 
 def test_zip_integrity():
@@ -226,6 +226,11 @@ def test_fixes():
     if 'BINARY_ADDONS' not in ai or 'aether.is_uwp()' not in ai:
         print('  FOUT: UWP-over-slag binaire add-ons ontbreekt in ai.py')
         return False
+    plat = ai.split('def _platform_key()')[1].split('def _package_url')[0]
+    nt_part = plat.split('if is_nt:')[1].split('import platform')[0]
+    if 'platform.machine()' in nt_part:
+        print('  FOUT: platform.machine() wordt op Windows/Xbox aangeroepen')
+        return False
     print('  OK: Xbox/UWP-fixes aanwezig (binaire add-ons, herstart)')
     if not os.path.isfile(KODI21_ZIP):
         # mag ontbreken als alleen de universele zip getest wordt
@@ -249,7 +254,7 @@ def test_fixes():
 
 def main():
     print('=' * 60)
-    print('Holtenbronx Wizard v1.6.4 - Installatie-test')
+    print('Holtenbronx Wizard v1.6.5 - Installatie-test')
     print('=' * 60)
 
     tests = [test_zip_integrity, test_version, test_syntax, test_fixes]

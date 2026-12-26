@@ -134,7 +134,7 @@ def is_uwp():
     try:
         for special in ('special://xbmc', 'special://home'):
             path = xbmcvfs.translatePath(special) or ''
-            if 'WindowsApps' in path:
+            if 'WindowsApps' in path or 'XboxGames' in path:
                 return True
     except Exception:
         pass

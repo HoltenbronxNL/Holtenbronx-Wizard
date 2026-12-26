@@ -164,24 +164,33 @@ _load_manifest()
 
 
 def _platform_key():
-    """Bepaal de platformmap op de Kodi-mirror (bv. windows-x86_64)."""
+    """Bepaal de platformmap op de Kodi-mirror (bv. windows-x86_64).
+
+    Op Windows/Xbox niet platform.machine() gebruiken: op Kodi's Windows-Python
+    (zeker UWP/Xbox) valt platform.uname() terug op subprocess (_winapi),
+    waardoor de installatie stopt met "module '_winapi' has no attribute
+    'CreateProcess'". We lezen daarom alleen de omgevingsvariabelen.
+    """
+    is_nt = (os.name == 'nt'
+             or xbmc.getCondVisibility('System.Platform.Windows')
+             or xbmc.getCondVisibility('System.Platform.UWP'))
+    if is_nt:
+        arch = (os.environ.get('PROCESSOR_ARCHITECTURE')
+                or os.environ.get('PROCESSOR_ARCHITEW6432')
+                or '').lower()
+        if 'arm' in arch or 'aarch64' in arch:
+            return 'windows-arm64'
+        if arch in ('x86', 'i386', 'i686'):
+            return 'windows-i686'
+        return 'windows-x86_64'
     import platform
 
-    machine = platform.machine().lower()
+    machine = (platform.machine() or '').lower()
     is_arm = (machine in ('aarch64', 'arm64') or 'arm' in machine)
-
     if xbmc.getCondVisibility('System.Platform.Android'):
         return 'android-aarch64' if machine in ('aarch64', 'arm64') else 'android-armv7'
     if xbmc.getCondVisibility('System.Platform.OSX'):
         return 'osx-arm64' if is_arm else 'osx-x86_64'
-    if (os.name == 'nt' or xbmc.getCondVisibility('System.Platform.Windows')
-            or xbmc.getCondVisibility('System.Platform.UWP')):
-        arch = os.environ.get('PROCESSOR_ARCHITECTURE', '').lower()
-        if arch in ('arm64', 'aarch64') or is_arm:
-            return 'windows-arm64'
-        if arch in ('x86', 'i386', 'i686') or machine in ('x86', 'i386', 'i686'):
-            return 'windows-i686'
-        return 'windows-x86_64'
     return None
 
 

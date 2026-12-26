@@ -1,6 +1,6 @@
 78a992f23e3c29f8fc14fa95ebbe8c23a12c911443d7e10601abf2f58e677a6c  build/nova-build.zip
 e0aa9e6139f59a77219e3ddc7d5fe9b15bb21174e0dc943d8ea153850544fa06  build/aether-config.zip
-4e3b12cb420c5bbf7831eb3b7a8fd9ed4bcc8311a02427a5da102f091b430b52  build/ai-config.zip
+199f6ff14a1da516f76402cd1db4585cde6a6bccd70801e53502f0463d3d9ae5  build/ai-config.zip
 b93c6ba1b2d748740a41bd22cd537c420e9134051b9d5d2cfa314d6e6fb6291c  kodi/repository.holtenbronx-1.1.2.zip
-c0fad1119584b4e2f8bd07a46422165b0aee6ee6d427bc38995b2b4e071849ca  kodi/plugin.program.novawizard/plugin.program.novawizard-1.6.4.zip
-825293db44fcb275632b2b8b3a1538405a5c821218f2641d18825cf5c886d0dc  kodi/plugin.program.novawizard/plugin.program.novawizard-1.6.4-kodi21.zip
+c9e9f3a7ada8f4acee8be07f86d55ce7124b6b045e520ae345d4d5d50ef75cc3  kodi/plugin.program.novawizard/plugin.program.novawizard-1.6.5.zip
+c5d7e54f402bc6c760357c68996c1a6d8fde2c88752224fb1f1178b8facb19e7  kodi/plugin.program.novawizard/plugin.program.novawizard-1.6.5-kodi21.zip
