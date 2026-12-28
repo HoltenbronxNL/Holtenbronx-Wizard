@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Test-script voor de Holtenbronx Wizard v1.6.6.
+"""Test-script voor de Holtenbronx Wizard v2.0.1.
 
 Run dit VOOR installatie op je PC om te verifiëren dat de zip intact is.
 Dit script controleert:
@@ -18,11 +18,12 @@ import json
 import os
 import re
 import sys
+import xml.etree.ElementTree as ET
 import zipfile
 
-ZIP_PATH = 'plugin.program.novawizard-1.6.6.zip'
-KODI21_ZIP = 'plugin.program.novawizard-1.6.6-kodi21.zip'
-EXPECTED_VERSION = '1.6.6'
+ZIP_PATH = 'plugin.program.novawizard-2.0.1.zip'
+KODI21_ZIP = 'plugin.program.novawizard-2.0.1-kodi21.zip'
+EXPECTED_VERSION = '2.0.1'
 
 
 def test_zip_integrity():
@@ -277,12 +278,42 @@ def test_fixes():
     return True
 
 
+def test_feed():
+    """Controleer dat de updatefeed dezelfde versies aanbiedt als de add-ons."""
+    print('[TEST 5] Updatefeed...')
+    with open('kodi/addons.xml', 'rb') as f:
+        raw = f.read()
+    with open('kodi/addons.xml.md5', encoding='utf-8') as f:
+        if f.read().strip() != hashlib.md5(raw).hexdigest():
+            print('  FOUT: addons.xml.md5 klopt niet')
+            return False
+    feed = {a.get('id'): a.get('version') for a in ET.fromstring(raw)}
+    for source in ('addon.xml', 'repository.holtenbronx/addon.xml'):
+        addon = ET.parse(source).getroot()
+        aid, ver = addon.get('id'), addon.get('version')
+        if feed.get(aid) != ver:
+            print('  FOUT: feed biedt %s %s aan, verwacht %s' % (aid, feed.get(aid), ver))
+            return False
+        with zipfile.ZipFile('kodi/%s/%s-%s.zip' % (aid, aid, ver)) as z:
+            if ET.fromstring(z.read('%s/addon.xml' % aid)).get('version') != ver:
+                print('  FOUT: verkeerde versie in de zip van %s' % aid)
+                return False
+            for asset in ('icon', 'fanart'):
+                path = addon.findtext('.//assets/' + asset)
+                with open('kodi/%s/%s' % (aid, path), 'rb') as f:
+                    if f.read() != z.read('%s/%s' % (aid, path)):
+                        print('  FOUT: %s van %s wijkt af' % (asset, aid))
+                        return False
+        print('  OK: %s %s' % (aid, ver))
+    return True
+
+
 def main():
     print('=' * 60)
-    print('Holtenbronx Wizard v1.6.6 - Installatie-test')
+    print('Holtenbronx Wizard v2.0.1 - Installatie-test')
     print('=' * 60)
 
-    tests = [test_zip_integrity, test_version, test_syntax, test_fixes]
+    tests = [test_zip_integrity, test_version, test_syntax, test_fixes, test_feed]
     passed = 0
     for test in tests:
         if test():

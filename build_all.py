@@ -91,8 +91,8 @@ def build_ai_config_zip():
     return out
 
 
-def _wizard_version():
-    with open(os.path.join(REPO, 'addon.xml'), encoding='utf-8') as f:
+def _wizard_version(addon_xml='addon.xml'):
+    with open(os.path.join(REPO, addon_xml), encoding='utf-8') as f:
         xml = f.read()
     m = re.search(r'<addon[^>]*version="([^"]+)"', xml)
     return m.group(1) if m else '0.0.0'
@@ -168,9 +168,42 @@ def build_repository_zip():
     s = _stage()
     shutil.copytree(os.path.join(REPO, 'repository.holtenbronx'),
                     os.path.join(s, 'repository.holtenbronx'))
-    out = os.path.join(REPO, 'repository.holtenbronx-1.0.0.zip')
+    ver = _wizard_version(os.path.join('repository.holtenbronx', 'addon.xml'))
+    out = os.path.join(REPO, 'repository.holtenbronx-%s.zip' % ver)
     _zip_tree(s, out)
     return out
+
+
+def build_kodi_feed():
+    """Werk kodi/ (de updatefeed) bij: zips, iconen, addons.xml en md5.
+
+    Draai dit na build_wizard_zip en build_repository_zip.
+    """
+    feed = os.path.join(REPO, 'kodi', 'addons.xml')
+    with open(feed, encoding='utf-8') as f:
+        body = f.read()
+    for aid, src in (('plugin.program.novawizard', REPO),
+                     ('repository.holtenbronx', os.path.join(REPO, 'repository.holtenbronx'))):
+        ax = os.path.join(src, 'addon.xml')
+        name = '%s-%s.zip' % (aid, _wizard_version(ax))
+        dst = os.path.join(REPO, 'kodi', aid)
+        os.makedirs(dst, exist_ok=True)
+        shutil.copy2(os.path.join(REPO, name), os.path.join(dst, name))
+        element = _addon_element(ax)
+        # Kodi haalt iconen los op, nog voor de add-on is geinstalleerd.
+        for path in re.findall(r'<(?:icon|fanart)>([^<]+)<', element):
+            os.makedirs(os.path.dirname(os.path.join(dst, path)), exist_ok=True)
+            shutil.copy2(os.path.join(src, path), os.path.join(dst, path))
+        old = re.compile(r'<addon id="%s".*?</addon>' % re.escape(aid), re.S)
+        if old.search(body):
+            body = old.sub(lambda _m: element, body, count=1)
+        else:
+            body = body.replace('</addons>', element + '\n</addons>')
+    with open(feed, 'w', encoding='utf-8', newline='\n') as f:
+        f.write(body)
+    with open(feed + '.md5', 'w', encoding='utf-8') as f:
+        f.write(hashlib.md5(body.encode('utf-8')).hexdigest())
+    return feed
 
 
 def build_repo_dir():
@@ -214,4 +247,5 @@ if __name__ == '__main__':
     print('wizard zip   :', os.path.basename(build_wizard_zip()))
     print('kodi21 zip   :', os.path.basename(build_wizard_kodi21_zip()))
     print('repository zip:', os.path.basename(build_repository_zip()))
+    print('kodi feed    :', build_kodi_feed())
     print('repo dir     :', build_repo_dir())
